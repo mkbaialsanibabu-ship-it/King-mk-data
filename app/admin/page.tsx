@@ -52,16 +52,10 @@ export default function AdminPage() {
           return;
         }
 
-        const { data, error: roleError } = await supabase
-          .from("user_roles")
-          .select("role")
-          .eq("user_id", user.id)
-          .single();
+        const { data: isAdmin, error: roleError } = await supabase
+          .rpc("is_current_user_admin");
 
-        if (
-          roleError ||
-          data?.role?.trim().toLowerCase() !== "admin"
-        ) {
+        if (roleError || isAdmin !== true) {
           setMessage(
             "Admin verification failed: " +
             (roleError?.message || "Role is not admin")
