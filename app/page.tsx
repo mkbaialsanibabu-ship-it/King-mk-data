@@ -54,6 +54,15 @@ export default function Home() {
   const [active, setActive] = useState("Dashboard");
   const [notice, setNotice] = useState("");
 
+  async function handleLogout() {
+    const { error } = await supabase.auth.signOut();
+    if (error) {
+      setNotice("Could not log out. Please try again.");
+      return;
+    }
+    router.replace("/auth");
+  }
+
   function chooseService(service: Service) {
     const names: Record<Service, string> = {
       data: "Buy Data", airtime: "Buy Airtime", tv: "Cable TV", electricity: "Electricity",
@@ -127,6 +136,7 @@ export default function Home() {
             <div className="mk-topright">
               <button className="mk-iconbtn mk-mobilemenu" aria-label="Open menu" onClick={()=>setMenuOpen(!menuOpen)}>{menuOpen?<X size={18}/>:<Menu size={18}/>}</button>
               <button className="mk-iconbtn" aria-label="Notifications" onClick={()=>setNotice("You have no new notifications.")}><Bell size={17}/></button>
+              <button className="mk-darkbtn" style={{padding:"10px 12px"}} onClick={handleLogout} aria-label="Log out"><LogOut size={15}/> Log out</button>
               <div className="mk-avatar">MK</div>
             </div>
           </header>
