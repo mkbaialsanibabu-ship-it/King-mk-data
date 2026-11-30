@@ -97,6 +97,15 @@ button:active{transform:scale(.98)}
 .live-tv-event time{color:#f4d27c;font-weight:900}.live-tv-event b{color:#fff}.live-tv-event p{margin:2px 0 0;color:#b9c9dd}
 .live-tv-empty{padding:16px;text-align:center;color:#d1dfd2;font-size:12px}
 @media(max-width:440px){.live-tv-shell{padding:10px}.live-pitch{min-height:190px}.pitch-player span{max-width:48px}.live-tv-score{font-size:17px}}
+/* AUTO LIVE BALL TRACKING VISUALS */
+.pitch-ball.moving{animation:ballRoll .55s linear infinite;will-change:left,top,transform}
+@keyframes ballRoll{0%{transform:translate(-50%,-50%) rotate(0deg)}100%{transform:translate(-50%,-50%) rotate(360deg)}}
+.smk-mini-pitch{position:relative;height:105px;margin:10px 0;border:1px solid #d8efdb;border-radius:8px;overflow:hidden;background:repeating-linear-gradient(90deg,#17613d 0%,#17613d 12.5%,#1b7045 12.5%,#1b7045 25%)}
+.smk-mini-pitch:before{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:1px solid #d8efdb}
+.smk-mini-pitch:after{content:"";position:absolute;width:38px;height:38px;border:1px solid #d8efdb;border-radius:50%;left:calc(50% - 19px);top:calc(50% - 19px)}
+.smk-mini-ball{position:absolute;z-index:2;left:50%;top:50%;font-size:21px;transform:translate(-50%,-50%);transition:left 1.1s ease,top 1.1s ease;filter:drop-shadow(0 2px 3px #001);animation:ballRoll .65s linear infinite}
+.smk-mini-meta{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:#dce8d9}
+
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="logo">KING MK <span class="gold">SPORTY ANALYZER</span></div><div class="tabs"><label for="languageSelect">Language / Harshe</label><select id="languageSelect" style="width:auto;min-width:125px;padding:8px"><option value="ha">🇳🇬 Hausa</option><option value="en">🇬🇧 English</option><option value="ar">🇸🇦 العربية</option><option value="fr">🇫🇷 Français</option><option value="es">🇪🇸 Español</option></select><button id="logout" class="hidden">Logout</button></div></header>
@@ -259,7 +268,7 @@ $('loadFixtures').onclick=async()=>{
 $('fixtureSelect').onchange=()=>{
  stopLiveTvPolling();const f=fixtures.find(x=>String(x.fixture?.id)===$('fixtureSelect').value);
  $('analyzeSelected').disabled=!f;$('previewSelected').disabled=!f;$('liveRadarButton').disabled=!f;$('liveTvRefresh').disabled=!f;
- if(f){$('freePreview').replaceChildren();$('liveRadarPanel').replaceChildren();$('liveTvEvents').replaceChildren();$('liveTvPlayers').replaceChildren();$('liveTvScore').textContent=f.teams.home.name+' vs '+f.teams.away.name;$('liveTvInfo').textContent=isFixtureLive(f)?'Wasan yana gudana. Danna LIVE MATCH TURNING POINT RADAR domin buɗe 2D Live TV.':'Wasan bai fara ko ya ƙare ba. Live TV zai buɗe idan yana gudana.';showFixture(f)}
+ if(f){$('freePreview').replaceChildren();$('liveRadarPanel').replaceChildren();$('liveTvEvents').replaceChildren();$('liveTvPlayers').replaceChildren();$('liveTvScore').textContent=f.teams.home.name+' vs '+f.teams.away.name;$('liveTvInfo').textContent=isFixtureLive(f)?'Ana buɗe Live TV kai tsaye; ƙwallo da events za su sabunta kansu.':'Wasan bai fara ko ya ƙare ba. Za a kunna Live TV idan ya fara.';showFixture(f);if(isFixtureLive(f))startLiveTvAuto(f)}
  else{$('fixtureInfo').textContent='';$('freePreview').replaceChildren();$('liveRadarPanel').replaceChildren();$('liveTvEvents').replaceChildren();$('liveTvPlayers').replaceChildren();$('liveTvScore').textContent='—';$('liveTvInfo').textContent='Zaɓi wasa mai gudana domin buɗe filin.'}
 };
 
@@ -544,9 +553,19 @@ function renderAnalysis(home,away,competition,r,details,injuries,fixture){
  $('copyMatchReport').onclick=()=>copyText(latestShareReport);
  const note=document.createElement('p');note.className='muted';note.textContent=tr('extra');$('result').appendChild(note);
 }
-let liveTvTimer=null,liveTvFixture=null;
-function stopLiveTvPolling(){if(liveTvTimer){clearInterval(liveTvTimer);liveTvTimer=null}liveTvFixture=null}
+let liveTvTimer=null,liveTvFixture=null,liveTvBusy=false;
+function stopLiveTvPolling(){if(liveTvTimer){clearInterval(liveTvTimer);liveTvTimer=null}liveTvFixture=null;liveTvBusy=false}
 function isFixtureLive(f){return ['1H','HT','2H','ET','BT','P','SUSP','INT','LIVE'].includes(f?.fixture?.status?.short||'')}
+function startLiveTvAuto(f){
+ if(!f||!isFixtureLive(f))return;
+ const id=String(f.fixture.id);if(liveTvFixture===id&&liveTvTimer)return;
+ stopLiveTvPolling();liveTvFixture=id;loadLiveTv(f,false);
+ liveTvTimer=setInterval(()=>{
+  const selected=fixtures.find(x=>String(x.fixture?.id)===$('fixtureSelect').value);
+  if(!selected||String(selected.fixture.id)!==liveTvFixture||!isFixtureLive(selected)){stopLiveTvPolling();return}
+  loadLiveTv(selected,true);
+ },30000);
+}
 function drawLiveTv(f,data){
  const home=f.teams?.home?.name||'Gida',away=f.teams?.away?.name||'Baƙo',score=f.goals||{};
  $('liveTvScore').replaceChildren();const scoreText=document.createElement('span');scoreText.textContent=home+'  '+(score.home??'—')+' : '+(score.away??'—')+'  '+away;
@@ -583,10 +602,11 @@ function drawLiveTv(f,data){
 }
 async function loadLiveTv(f,silent=false){
  if(!f||!isFixtureLive(f)){stopLiveTvPolling();$('liveTvInfo').textContent='Wannan wasa ba ya gudana kai tsaye yanzu. Za a kunna Live TV idan an fara wasa.';return}
+ if(liveTvBusy)return;liveTvBusy=true;
  if(!silent){$('liveTvInfo').textContent='Ana ɗauko lineups, live events da statistics...';$('liveTvRefresh').disabled=true}
- try{const {data,error}=await sb.functions.invoke('football-data',{body:{action:'live-radar',fixture:f.fixture.id}});if(error)throw error;if(data?.error)throw new Error(data.error);drawLiveTv(f,data);if(!silent)$('liveTvInfo').textContent+=' Ana sabuntawa kai tsaye kusan kowane daƙiƙa 90.'}
- catch(e){if(!silent)$('liveTvInfo').textContent='Ba a iya loda Live TV ba: '+(e.message||'Kuskuren sabis.')}
- finally{$('liveTvRefresh').disabled=false}
+ try{const {data,error}=await sb.functions.invoke('football-data',{body:{action:'live-radar',fixture:f.fixture.id}});if(error)throw error;if(data?.error)throw new Error(data.error);drawLiveTv(f,data);$('liveTvInfo').textContent+=' · Auto-update: kowane sakan 30. Motsin ƙwallo yana bin sabon event/statistics, ba GPS tracking ba.'}
+ catch(e){$('liveTvInfo').textContent='Ba a iya loda Live TV ba: '+(e.message||'Kuskuren sabis. Za a sake gwadawa ta atomatik.')}
+ finally{liveTvBusy=false;$('liveTvRefresh').disabled=false}
 }
 function renderSportmonksLive(data){
  const panel=$('sportmonksLivePanel');panel.replaceChildren();
@@ -605,6 +625,19 @@ function renderSportmonksLive(data){
   const score=document.createElement('p');score.className='status';score.textContent='Score: '+scoreFor(home)+' - '+scoreFor(away)+' · '+(match.state?.name||'Live');card.append(score);
   const meta=document.createElement('p');meta.className='muted';meta.textContent=(match.league?.name||'League not supplied')+' · Fixture ID: '+match.id;card.append(meta);
   const events=Array.isArray(match.events)?match.events:[];
+  const pitch=document.createElement('div');pitch.className='smk-mini-pitch';
+  const ball=document.createElement('span');ball.className='smk-mini-ball';ball.textContent='⚽';
+  const latest=events[events.length-1]||null;let bx=50,by=50;
+  if(latest){const type=String(latest.type?.name||latest.type||latest.info||'').toLowerCase();const detail=String(latest.detail||latest.description||'').toLowerCase();const text=type+' '+detail;
+   const side=String(latest.participant?.meta?.location||latest.team?.meta?.location||'').toLowerCase();
+   bx=side==='away'?72:side==='home'?28:50;
+   if(text.includes('goal')||text.includes('penalty')){bx=side==='away'?92:8;by=50}
+   else if(text.includes('corner')){bx=side==='away'?95:5;by=by=12+(Number(latest.minute||0)%2)*76}
+   else if(text.includes('shot')){bx=side==='away'?85:15;by=30+(Number(latest.minute||0)%5)*10}
+   else by=24+(Number(latest.minute||0)*13%52);
+  }
+  ball.style.left=bx+'%';ball.style.top=by+'%';pitch.append(ball);card.append(pitch);
+  const metaLine=document.createElement('div');metaLine.className='smk-mini-meta';const minute=document.createElement('span');minute.textContent='● LIVE · '+(match.state?.name||'In play');const update=document.createElement('span');update.textContent='Ball/event auto';metaLine.append(minute,update);card.append(metaLine);
   const eventLine=document.createElement('p');eventLine.textContent='Events: '+events.length+(events.length?' · '+events.slice(-3).map(e=>(e.minute??e.minute_string??'')+' '+(e.player_name||e.player?.name||e.type?.name||'Event')).join(' | '):'');card.append(eventLine);panel.append(card);
  });
 }
@@ -627,11 +660,10 @@ function startSportmonksAuto(){
  refreshSportmonksLive();
  sportmonksAutoTimer=setInterval(refreshSportmonksLive,60000);
 }
-$('liveRadarButton').onclick=async()=>{
+$('liveRadarButton').onclick=()=>{
  const f=fixtures.find(x=>String(x.fixture?.id)===$('fixtureSelect').value);if(!f)return;
  if(!isFixtureLive(f)){$('liveTvInfo').textContent='Wannan wasa ba ya gudana kai tsaye yanzu. Live TV zai fara idan wasan ya fara.';return}
- stopLiveTvPolling();liveTvFixture=String(f.fixture.id);await loadLiveTv(f,false);
- liveTvTimer=setInterval(()=>{const selected=fixtures.find(x=>String(x.fixture?.id)===$('fixtureSelect').value);if(!selected||String(selected.fixture.id)!==liveTvFixture||!isFixtureLive(selected)){stopLiveTvPolling();return}loadLiveTv(selected,true)},90000);
+ startLiveTvAuto(f);
 };
 $('liveTvRefresh').onclick=()=>{const f=fixtures.find(x=>String(x.fixture?.id)===$('fixtureSelect').value);if(f)loadLiveTv(f,false)};
 $('previewSelected').onclick=async()=>{
