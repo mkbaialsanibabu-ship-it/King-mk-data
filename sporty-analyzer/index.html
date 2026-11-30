@@ -5,7 +5,22 @@
 <meta name="theme-color" content="#09111f"><title>KING MK SPORTY ANALYZER</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#09111f;color:#f5f6fa;font:15px system-ui,sans-serif}.wrap{max-width:900px;margin:auto;padding:18px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.logo{border:1px solid #b98b38;border-radius:12px;padding:10px 13px;color:#f2cd79;font-weight:900;letter-spacing:1px}.card{background:#121e30;border:1px solid #2c3e58;border-radius:16px;padding:18px;margin:15px 0}.gold{color:#e9bd62}h1{font-size:25px;margin:10px 0}h2{font-size:18px;margin:0 0 12px}.muted{color:#aab8ca;font-size:13px;line-height:1.5}.field{display:grid;gap:6px;margin:11px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}input,select,textarea{width:100%;padding:12px;border-radius:9px;border:1px solid #354861;background:#091321;color:white;font:inherit}button{border:1px solid #3b4c64;border-radius:10px;padding:11px 15px;background:#1c2b42;color:white;font-weight:700;cursor:pointer}.primary{background:linear-gradient(130deg,#f2d582,#bd8730);color:#1c170d;border:0}.google{width:100%;margin-top:12px;background:#fff;color:#202124;border:1px solid #ddd}.hidden{display:none!important}.tabs{display:flex;gap:8px;flex-wrap:wrap}.alert{padding:12px;border-radius:10px;background:#302516;color:#f4d99c;border:1px solid #735b2e;margin:12px 0}.result{font-size:14px;line-height:1.8;white-space:pre-wrap}.pill{display:inline-block;border:1px solid #52637c;border-radius:99px;padding:4px 9px;margin:3px;font-size:12px}.fixture-row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:12px;border:1px solid #354861;border-radius:10px;margin:8px 0}.status{padding:10px;border-radius:9px;background:#0b1727;color:#b9c9dd;margin:10px 0}.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:12px 0}.stat{background:#0b1727;border:1px solid #354861;border-radius:10px;padding:12px;text-align:center}.stat b{display:block;font-size:22px;color:#f2cd79}.analysis-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:14px 0}.analysis-card{background:#0b1727;border:1px solid #354861;border-radius:12px;padding:16px;min-width:0;box-shadow:0 5px 16px #0002}.analysis-card h3{font-size:15px;color:#f2cd79;margin:0 0 12px}.metric-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:11px 0;border-top:1px solid #263951}.metric-row span{flex:1;min-width:0}.metric-row b{max-width:55%}@media(max-width:520px){.analysis-grid{grid-template-columns:1fr;gap:12px}.analysis-card{padding:15px}.metric-row{gap:8px}}.metric-row span{color:#b9c9dd}.metric-row b{text-align:right;overflow-wrap:anywhere;color:#fff}
+*{box-sizing:border-box}body{margin:0;background:#09111f;color:#f5f6fa;font:15px system-ui,sans-serif}.wrap{max-width:900px;margin:auto;padding:18px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.logo{border:1px solid #b98b38;border-radius:12px;padding:10px 13px;color:#f2cd79;font-weight:900;letter-spacing:1px}.card{background:#121e30;border:1px solid #2c3e58;border-radius:16px;padding:18px;margin:15px 0}.gold{color:#e9bd62}h1{font-size:25px;margin:10px 0}h2{font-size:18px;margin:0 0 12px}.muted{color:#aab8ca;font-size:13px;line-height:1.5}.field{display:grid;gap:6px;margin:11px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}input,select,textarea{width:100%;padding:12px;border-radius:9px;border:1px solid #354861;background:#091321;color:white;font:inherit}button{border:1px solid #3b4c64;border-radius:10px;padding:11px 15px;background:#1c2b42;color:white;font-weight:700;cursor:pointer}.primary{background:linear-gradient(130deg,#f2d582,#bd8730);color:#1c170d;border:0}.google{width:100%;margin-top:12px;background:#fff;color:#202124;border:1px solid #ddd}.hidden{display:none!important}.tabs{display:flex;gap:8px;flex-wrap:wrap}.alert{padding:12px;border-radius:10px;background:#302516;color:#f4d99c;border:1px solid #735b2e;margin:12px 0}.result{font-size:14px;line-height:1.8;white-space:pre-wrap}.pill{display:inline-block;border:1px solid #52637c;border-radius:99px;padding:4px 9px;margin:3px;font-size:12px}.fixture-row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:12px;border:1px solid #354861;border-radius:10px;margin:8px 0}.status{padding:10px;border-radius:9px;background:#0b1727;color:#b9c9dd;margin:10px 0}.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:12px 0}.stat{background:#0b1727;border:1px solid #354861;border-radius:10px;padding:12px;text-align:center}.stat b{display:block;font-size:22px;color:#f2cd79}.analysis-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:14px 0}.analysis-card{background:#0b1727;border:1px solid #354861;border-radius:12px;padding:16px;min-width:0;box-shadow:0 5px 16px #0002}.analysis-card h3{font-size:15px;color:#f2cd79;margin:0 0 12px}.metric-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:11px 0;border-top:1px solid #263951}.metric-row span{flex:1;min-width:0}.metric-row b{max-width:55%}@media(max-width:520px){.analysis-grid{grid-template-columns:1fr;gap:12px}.analysis-card{padding:15px}.metric-row{gap:8px}}
+.power-center{grid-column:1/-1;background:linear-gradient(145deg,rgba(8,24,47,.96),rgba(4,13,29,.96));border-color:rgba(235,190,91,.62);padding:18px}
+.power-duel{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.power-team{padding:15px;border-radius:13px;border:1px solid rgba(231,190,99,.48);background:linear-gradient(145deg,rgba(26,53,83,.88),rgba(7,19,38,.9));display:flex;flex-direction:column;gap:7px;min-width:0}
+.power-team.away{background:linear-gradient(145deg,rgba(64,39,32,.78),rgba(19,17,28,.94));border-color:rgba(196,139,94,.52);text-align:right}
+.power-team b{font-size:clamp(14px,3vw,19px);overflow-wrap:anywhere;color:#fff}
+.power-side-label{font-size:10px;letter-spacing:1.8px;color:#f0c96e;font-weight:900}
+.power-metrics{display:grid;gap:12px;margin-top:14px}
+.power-metric-labels{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:6px;font-size:13px}
+.power-metric-labels span{color:#d8e3f2}.power-metric-labels b{color:#ffe09a;text-align:right}
+.power-track{height:11px;border-radius:99px;overflow:hidden;background:#26374d;display:flex;gap:2px}
+.power-track i{display:block;height:100%}.power-home{background:linear-gradient(90deg,#e7c56e,#f7e4a5)}.power-away{background:linear-gradient(90deg,#c57b55,#e6ae8b)}
+.power-legend{font-size:11px;color:#b8c6d9;text-align:center;margin-top:12px}
+@media(max-width:420px){.power-duel{gap:7px}.power-team{padding:11px}.power-metric-labels{font-size:12px}}
+
+.metric-row span{color:#b9c9dd}.metric-row b{text-align:right;overflow-wrap:anywhere;color:#fff}
 
 .hero-banner{position:relative;isolation:isolate;overflow:hidden;min-height:245px;border:1px solid #36547b;border-radius:19px;margin:15px 0;background-image:linear-gradient(90deg,rgba(4,12,27,.97) 0%,rgba(4,12,27,.83) 42%,rgba(4,12,27,.14) 100%),url('https://images.unsplash.com/photo-1772707681004-ebbce15554d4?auto=format&fit=crop&fm=jpg&q=85&w=1800');background-size:cover;background-position:center 42%;display:flex;align-items:center;padding:24px;box-shadow:0 12px 32px #0005}
 .hero-copy{max-width:480px;position:relative;z-index:1}.hero-kicker{display:inline-flex;align-items:center;gap:7px;color:#f4d27d;background:#172b48d9;border:1px solid #876a35;border-radius:99px;padding:6px 10px;font-size:11px;font-weight:800;letter-spacing:1px}.hero-banner h2{font-size:clamp(24px,5vw,36px);line-height:1.08;margin:13px 0 9px;color:#fff;text-shadow:0 3px 12px #000}.hero-banner p{color:#e2eaf6;line-height:1.6;margin:0;max-width:390px;text-shadow:0 2px 8px #000}.hero-ball{position:absolute;right:24px;bottom:12px;font-size:clamp(54px,10vw,100px);filter:drop-shadow(0 8px 14px #0009);opacity:.9;transform:rotate(-17deg)}
@@ -123,6 +138,48 @@ function addAnalysisCard(title, rows){
 }
 function metricValue(v){if(v===null||v===undefined||v==='')return 'Ba a samu ba';return typeof v==='object'?JSON.stringify(v):String(v)}
 
+function addPowerCenter(comparison,home,away){
+ const keys=[['form','Form'],['att','Attack'],['def','Defense'],['goalkeeper','Goalkeeper'],['total','Overall strength']];
+ const points=[];
+ keys.forEach(([key,label])=>{
+  const v=comparison?.[key];
+  if(v&&typeof v==='object'&&!Array.isArray(v)){
+   const hn=Number(String(v.home??'').replace('%','')),an=Number(String(v.away??'').replace('%',''));
+   if(Number.isFinite(hn)&&Number.isFinite(an)&&(v.home!==''&&v.away!==''))points.push({label,home:hn,away:an});
+  }
+ });
+ const card=document.createElement('section');card.className='analysis-card power-center';
+ const title=document.createElement('h3');title.textContent='⚔️ Team Power Radar & Head-to-Head';card.appendChild(title);
+ const intro=document.createElement('p');intro.className='muted';intro.textContent='Kwatancen da aka gina daga ƙimomin da API ta dawo da su. Idan bayanin bai samu ba, ba za a ƙirƙiri ƙima ba.';card.appendChild(intro);
+ const duel=document.createElement('div');duel.className='power-duel';
+ const homeBox=document.createElement('div');homeBox.className='power-team';
+ const awayBox=document.createElement('div');awayBox.className='power-team away';
+ const hname=document.createElement('b');hname.textContent=home;const aname=document.createElement('b');aname.textContent=away;
+ homeBox.appendChild(hname);awayBox.appendChild(aname);
+ const hv=document.createElement('span');hv.className='power-side-label';hv.textContent='GIDA';const av=document.createElement('span');av.className='power-side-label';av.textContent='BAƘO';
+ homeBox.appendChild(hv);awayBox.appendChild(av);duel.append(homeBox,awayBox);card.appendChild(duel);
+ if(!points.length){const empty=document.createElement('p');empty.className='muted';empty.textContent='Ba a samu ƙimomin lamba da suka isa gina radar ba tukuna. Duba kwatancen ƙungiyoyi a ƙasa.';card.appendChild(empty);}
+ else{
+  const list=document.createElement('div');list.className='power-metrics';
+  points.forEach(p=>{
+   const row=document.createElement('div');row.className='power-metric';
+   const labels=document.createElement('div');labels.className='power-metric-labels';
+   const l=document.createElement('span');l.textContent=p.label;
+   const values=document.createElement('b');values.textContent=metricValue(p.home)+'  :  '+metricValue(p.away);
+   labels.append(l,values);
+   const track=document.createElement('div');track.className='power-track';
+   const hbar=document.createElement('i');hbar.className='power-home';const abar=document.createElement('i');abar.className='power-away';
+   const sum=Math.abs(p.home)+Math.abs(p.away);
+   const hp=sum?Math.max(0,Math.min(100,Math.abs(p.home)/sum*100)):50;
+   hbar.style.width=hp+'%';abar.style.width=(100-hp)+'%';track.append(hbar,abar);row.append(labels,track);list.appendChild(row);
+  });
+  card.appendChild(list);
+  const legend=document.createElement('div');legend.className='power-legend';
+  legend.textContent=home+'  •  '+away;card.appendChild(legend);
+ }
+ $('result').appendChild(card);
+}
+
 function renderExtraData(details, injuries, home, away){
  const fx=details?.response?.[0];
  const stats=fx?.statistics||[];
@@ -156,6 +213,7 @@ function renderAnalysis(home,away,competition,r,details,injuries){
  addAnalysisCard('Shawarar API',[['Shawara',r.advice]]);
  const labels={form:'Form — wasannin baya',att:'Attack — kai hari',def:'Defense — tsaro',goalkeeper:'Goalkeeper — mai tsaron gida',h2h:'Head to Head — tarihin fafatawa',poisson_distribution:'Poisson — ƙididdigar ƙwallaye',goals:'Goals — ƙwallaye',total:'Jimillar ƙarfin ƙungiya'};
  const comparison=r.comparison||{};
+ addPowerCenter(comparison,home,away);
  Object.entries(comparison).forEach(([key,value])=>{
   const title=labels[key]||key.replaceAll('_',' ').replace(/\b\w/g,x=>x.toUpperCase());
   if(value&&typeof value==='object'&&!Array.isArray(value)){
