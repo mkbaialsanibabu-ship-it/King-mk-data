@@ -81,7 +81,7 @@ button:active{transform:scale(.98)}
 </div>
 <section id="app" class="hidden">
 <div class="hero-banner"><div class="hero-copy"><span class="hero-kicker">⚽ KING MK SPORTS INTELLIGENCE</span><h2>Football analysis, made smarter.</h2><p>Nazarin wasanni ta atomatik, kididdiga da kwatanta ƙungiyoyi — duk a wuri guda.</p></div><div class="hero-ball" aria-hidden="true">⚽</div></div><div class="sport-roadmap"><span class="sport-chip"><strong>⚽ Football</strong> · Aiki yanzu</span><span class="sport-chip soon">🏀 Basketball · Yana zuwa</span><span class="sport-chip soon">🎾 Tennis · Yana zuwa</span><span class="sport-chip soon">🏏 Cricket · Yana zuwa</span></div><div class="card"><h1 class="gold">Dashboard</h1><p id="welcome" class="muted"></p><div class="share-card"><h3>👑 Ka gayyato abokanka</h3><p>Ka raba KING MK SPORTY ANALYZER da abokanka domin su gwada nazarin wasanni da kansu.</p><div class="growth-actions"><button id="inviteFriends" class="primary" type="button">📲 Gayyato abokai</button></div></div>
-<div class="alert">Muhimmi: Sakamakon wasa ba shi da tabbas. Wannan app na bayar da nazari ne kawai; babu tabbacin cin fare ko samun kuɗi.</div></div>
+<div class="share-card"><h3>🩺 AI Match Doctor</h3><p>Wurin musamman na likitan nazarin wasa. Bayan ka zaɓi wasa ka yi cikakken Analyze, bayanin AI Match Doctor zai bayyana a nan. Ana amfani da credits na nazarin wasa guda ɗaya; babu ƙarin kuɗin Doctor.</p><div class="growth-actions"><button type="button" class="primary" onclick="document.getElementById('matchDate').scrollIntoView({behavior:'smooth',block:'center'})">🩺 Buɗe AI Match Doctor</button></div><div class="muted">Har yanzu ba a yi nazarin wasa ba.</div></div><div class="alert">Muhimmi: Sakamakon wasa ba shi da tabbas. Wannan app na bayar da nazari ne kawai; babu tabbacin cin fare ko samun kuɗi.</div></div>
 <div class="card" id="walletCard">
 <h2>👑 Credit Wallet / Asusun Credits</h2>
 <div class="statgrid"><div class="stat"><b id="creditBalance">0</b><span>Available Credits</span></div><div class="stat"><b>₦1</b><span>1 Credit = ₦1</span></div><div class="stat"><b>50</b><span>Credits per analysis</span></div></div>
@@ -106,6 +106,7 @@ button:active{transform:scale(.98)}
 <button id="previewSelected" type="button" disabled>🆓 Free Match Preview / Dubawa kyauta</button>
 <div id="freePreview" class="analysis-grid" aria-live="polite"></div>
 <div id="result" class="analysis-grid"></div>
+<div class="card" id="aiDoctorSection"><h2>🩺 AI MATCH DOCTOR — Wurin musamman</h2><p class="muted">Bayan cikakken nazarin wasa, rahoton AI Match Doctor zai bayyana a nan.</p><div id="aiDoctorPanel" class="analysis-grid"><div class="status">Zaɓi wasa ka yi Analyze domin ganin bayanin likitan wasa.</div></div></div>
 </div>
 <div class="card"><h2>📊 Your Analyzer Stats</h2><p class="muted">Kididdigar amfani da app ɗinka daga nazarurrukan da ka adana.</p><div id="personalStats" class="statgrid"><div class="stat"><b>—</b><span>Jimillar nazari</span></div><div class="stat"><b>—</b><span>Ƙungiyoyi daban-daban</span></div><div class="stat"><b>—</b><span>Wasan ƙarshe</span></div></div></div><div class="card"><h2>Saved analysis history</h2><button id="refresh">Refresh history</button><div id="history" class="result muted"></div></div>
 <p class="muted">Bayanan wasanni da nazari na iya bambanta bisa gasar. Wasu bayanai kamar rauni da jerin ’yan wasa na iya rashin samuwa. Hasashe ba tabbaci ba ne.</p>
@@ -328,7 +329,7 @@ function addAIMatchDoctor(comparison,home,away,prediction,details,injuries){
  card.appendChild(lineupNote);
  const risk=document.createElement('p');risk.className='muted';risk.textContent='Iyakar bayanai: wannan bayani yana amfani da prediction/comparison, lineups da injuries da API ya bayar kawai. Ba a haɗa sabon samfurin LLM ko bayanan live a nan ba.';
  card.appendChild(risk);
- $('result').appendChild(card);
+ const panel=$('aiDoctorPanel');if(panel){panel.innerHTML='';panel.appendChild(card);$('aiDoctorSection').scrollIntoView({behavior:'smooth',block:'start'});}
 }
 function addPowerCenter(comparison,home,away){
  const keys=[['form','Form'],['att','Attack'],['def','Defense'],['goalkeeper','Goalkeeper'],['total','Overall strength']];
