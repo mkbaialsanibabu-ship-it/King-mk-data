@@ -391,7 +391,7 @@ function renderAnalysis(home,away,competition,r,details,injuries,fixture){
 }
 $('analyzeSelected').onclick=async()=>{
  const f=fixtures.find(x=>String(x.fixture?.id)===$('fixtureSelect').value);if(!f)return;
- if(Number($('creditBalance').textContent.replaceAll(',',''))<50){$('walletMessage').textContent='Ba ka da isassun credits. Sayi credits domin ci gaba.';return;}$('analyzeSelected').disabled=true;$('result').textContent=tr('analyzing');
+ $('analyzeSelected').disabled=true;$('result').textContent=tr('analyzing');
  try{
   const {data,error}=await sb.functions.invoke('football-data',{body:{action:'analysis',fixture:f.fixture.id}});
   if(error)throw error;if(data?.error)throw new Error(data.error);
