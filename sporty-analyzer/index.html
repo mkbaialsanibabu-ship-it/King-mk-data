@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ha">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#09111f"><title>KING MK SPORTY ANALYZER</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#09111f;color:#f5f6fa;font:15px system-ui,sans-serif}.wrap{max-width:900px;margin:auto;padding:18px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.logo{border:1px solid #b98b38;border-radius:12px;padding:10px 13px;color:#f2cd79;font-weight:900;letter-spacing:1px}.card{background:#121e30;border:1px solid #2c3e58;border-radius:16px;padding:18px;margin:15px 0}.gold{color:#e9bd62}h1{font-size:25px;margin:10px 0}h2{font-size:18px;margin:0 0 12px}.muted{color:#aab8ca;font-size:13px;line-height:1.5}.field{display:grid;gap:6px;margin:11px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}input,select,textarea{width:100%;padding:12px;border-radius:9px;border:1px solid #354861;background:#091321;color:white;font:inherit}button{border:1px solid #3b4c64;border-radius:10px;padding:11px 15px;background:#1c2b42;color:white;font-weight:700;cursor:pointer}.primary{background:linear-gradient(130deg,#f2d582,#bd8730);color:#1c170d;border:0}.google{width:100%;margin-top:12px;background:#fff;color:#202124;border:1px solid #ddd}.hidden{display:none!important}.tabs{display:flex;gap:8px;flex-wrap:wrap}.alert{padding:12px;border-radius:10px;background:#302516;color:#f4d99c;border:1px solid #735b2e;margin:12px 0}.result{font-size:14px;line-height:1.8;white-space:pre-wrap}.pill{display:inline-block;border:1px solid #52637c;border-radius:99px;padding:4px 9px;margin:3px;font-size:12px}
+</style></head>
+<body><main class="wrap">
+<header class="top"><div class="logo">KING MK <span class="gold">SPORTY ANALYZER</span></div><div class="tabs"><button id="logout" class="hidden">Logout</button></div></header>
+<div id="auth" class="card" style="max-width:470px;margin:7vh auto">
+<h1 class="gold">Barka da zuwa</h1><p class="muted">Nazarin ƙwallon ƙafa cikin Hausa da English.</p>
+<div class="tabs"><button id="showLogin" class="primary">Login</button><button id="showSignup">Create Account</button></div>
+<div id="authMsg" class="muted" aria-live="polite"></div>
+<form id="loginForm"><div class="field"><label>Email</label><input id="loginEmail" type="email" required autocomplete="email"></div><div class="field"><label>Password</label><input id="loginPass" type="password" required autocomplete="current-password"></div><button class="primary" type="submit">Login</button><button type="button" id="forgot">Forgot password?</button></form>
+<form id="signupForm" class="hidden"><div class="field"><label>Full name</label><input id="fullName" required></div><div class="field"><label>Email</label><input id="signupEmail" type="email" required></div><div class="field"><label>Password (minimum 6)</label><input id="signupPass" type="password" minlength="6" required></div><button class="primary" type="submit">Create Account</button></form>
+<button id="googleLogin" class="google" type="button">Continue with Google</button>
+</div>
+<section id="app" class="hidden">
+<div class="card"><h1 class="gold">Dashboard</h1><p id="welcome" class="muted"></p><div class="alert">Muhimmi: Sakamakon wasa ba shi da tabbas. Wannan app na bayar da nazari ne kawai; babu tabbacin cin fare ko samun kuɗi.</div></div>
+<div class="card"><h2>Match analysis / Nazarin wasa</h2><form id="analysisForm">
+<div class="grid">
+<div class="field"><label>League / Gasar</label><input id="league" placeholder="Premier League"></div><div class="field"><label>Home team</label><input id="home" required></div><div class="field"><label>Away team</label><input id="away" required></div>
+<div class="field"><label>Home form (0–15)</label><input id="hf" type="number" min="0" max="15" value="8" required></div><div class="field"><label>Away form (0–15)</label><input id="af" type="number" min="0" max="15" value="7" required></div>
+<div class="field"><label>Home goals scored / avg</label><input id="hg" type="number" min="0" step=".1" value="1.4"></div><div class="field"><label>Away goals scored / avg</label><input id="ag" type="number" min="0" step=".1" value="1.2"></div>
+<div class="field"><label>Home goals conceded / avg</label><input id="hc" type="number" min="0" step=".1" value="1.0"></div><div class="field"><label>Away goals conceded / avg</label><input id="ac" type="number" min="0" step=".1" value="1.1"></div>
+<div class="field"><label>H2H advantage</label><select id="h2h"><option value="0">Equal / Unknown</option><option value="1">Home</option><option value="-1">Away</option></select></div><div class="field"><label>Injury / lineup impact (0–3)</label><input id="inj" type="number" min="0" max="3" value="0"></div>
+</div><button class="primary" type="submit">Analyze match</button></form><div id="result" class="result"></div></div>
+<div class="card"><h2>Batch analysis (up to 30 matches)</h2><p class="muted">Format each line: Home team, Away team, Home form (0–15), Away form (0–15)</p><textarea id="batch" rows="6" placeholder="Arsenal, Chelsea, 11, 8"></textarea><button id="batchBtn" class="primary">Analyze batch</button><div id="batchResult" class="result"></div></div>
+<div class="card"><h2>Saved analysis history</h2><button id="refresh">Refresh history</button><div id="history" class="result muted"></div></div>
+<p class="muted">Ba a haɗa live fixtures, sahihan injury feeds ko confirmed lineups ba tukuna. Ƙididdigar nan heuristic ce daga bayanan da aka shigar, ba odds ko tabbacin sakamako ba.</p>
+</section></main>
+<script>
+const SB_URL='https://gbzgjwinlqwthbekmcsz.supabase.co';
+const SB_KEY='sb_publishable_wnjrSGIj0VPhyACsBQdH6w_XFGjGJ3a';
+const sb=window.supabase.createClient(SB_URL,SB_KEY);let user=null;const $=id=>document.getElementById(id);
+function msg(t){$('authMsg').textContent=t}
+function authMode(sign){$('loginForm').classList.toggle('hidden',sign);$('signupForm').classList.toggle('hidden',!sign);$('showLogin').classList.toggle('primary',!sign);$('showSignup').classList.toggle('primary',sign);msg('')}
+$('showLogin').onclick=()=>authMode(false);$('showSignup').onclick=()=>authMode(true);
+async function session(){const {data}=await sb.auth.getSession();user=data.session?.user||null;render()}
+function render(){$('auth').classList.toggle('hidden',!!user);$('app').classList.toggle('hidden',!user);$('logout').classList.toggle('hidden',!user);if(user){$('welcome').textContent='Logged in: '+(user.email||user.user_metadata?.full_name||'Google user');history()}}
+$('googleLogin').onclick=async()=>{msg('Ana buɗe Google login...');const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.origin}});if(error)msg(error.message)};
+$('loginForm').onsubmit=async e=>{e.preventDefault();msg('Ana shiga...');const {data,error}=await sb.auth.signInWithPassword({email:$('loginEmail').value,password:$('loginPass').value});if(error)msg(error.message);else{user=data.user;render()}};
+$('signupForm').onsubmit=async e=>{e.preventDefault();msg('Ana ƙirƙirar account...');const name=$('fullName').value;const {data,error}=await sb.auth.signUp({email:$('signupEmail').value,password:$('signupPass').value,options:{data:{full_name:name}}});if(error)msg(error.message);else if(data.session){user=data.user;await sb.from('profiles').upsert({id:user.id,full_name:name});render()}else msg('An ƙirƙiri account. Duba email domin tabbatarwa kafin login.')};
+$('forgot').onclick=async()=>{const email=$('loginEmail').value;if(!email)return msg('Shigar da email ɗinka tukuna.');const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin});msg(error?error.message:'An aika hanyar canza password idan email ɗin yana nan.')};
+$('logout').onclick=async()=>{await sb.auth.signOut();user=null;render()};
+function analyze(h,a,hf,af,hg=1.3,ag=1.2,hc=1,ac=1,h2h=0,inj=0){let home=(hf-af)*.22+(hg-ag)*1.1+(ac-hc)*.7+h2h*.65-inj*.2+.35;let away=-home*.72;let draw=1.1-Math.min(1.1,Math.abs(home)*.12);let vals=[Math.exp(home),Math.exp(draw),Math.exp(away)],sum=vals.reduce((x,y)=>x+y,0),p=vals.map(x=>Math.round(x/sum*100));return{home:p[0],draw:p[1],away:p[2],risk:Math.max(...p)<45?'High':'Moderate'}}
+async function save(h,a,comp,input,result,type='manual'){const {error}=await sb.from('match_analyses').insert({user_id:user.id,home_team:h,away_team:a,competition:comp||null,input_data:input,analysis_result:result,analysis_type:type});if(error)throw error}
+$('analysisForm').onsubmit=async e=>{e.preventDefault();const h=$('home').value.trim(),a=$('away').value.trim(),v={hf:+$('hf').value,af:+$('af').value,hg:+$('hg').value,ag:+$('ag').value,hc:+$('hc').value,ac:+$('ac').value,h2h:+$('h2h').value,inj:+$('inj').value},r=analyze(h,a,v.hf,v.af,v.hg,v.ag,v.hc,v.ac,v.h2h,v.inj);$('result').textContent=h+' vs '+a+'\n1 Home '+r.home+'% | X Draw '+r.draw+'% | 2 Away '+r.away+'%\nRisk: '+r.risk+' — heuristic estimate only.';try{await save(h,a,$('league').value,v,r);$('result').textContent+='\nAn ajiye nazarin.';history()}catch(err){$('result').textContent+='\nBa a iya ajiye ba: '+err.message}};
+$('batchBtn').onclick=async()=>{const lines=$('batch').value.split(/\n/).map(x=>x.trim()).filter(Boolean);if(!lines.length||lines.length>30){$('batchResult').textContent='Shigar da wasanni 1 zuwa 30.';return}let out=[];for(const line of lines){let p=line.split(',').map(x=>x.trim());if(p.length<4){out.push('Ba daidai ba: '+line);continue}let r=analyze(p[0],p[1],+p[2],+p[3]);out.push(p[0]+' vs '+p[1]+': 1 '+r.home+'% | X '+r.draw+'% | 2 '+r.away+'%');try{await save(p[0],p[1],'Batch',{hf:+p[2],af:+p[3]},r,'batch')}catch(e){out.push('Save error: '+e.message)}}$('batchResult').textContent=out.join('\n');history()};
+async function history(){if(!user)return;const {data,error}=await sb.from('match_analyses').select('home_team,away_team,competition,analysis_result,created_at').order('created_at',{ascending:false}).limit(20);$('history').textContent=error?'History error: '+error.message:(data?.length?data.map(x=>new Date(x.created_at).toLocaleString()+' — '+x.home_team+' vs '+x.away_team+' | 1 '+x.analysis_result.home+'% X '+x.analysis_result.draw+'% 2 '+x.analysis_result.away+'%').join('\n'):'Babu tarihin nazari tukuna.')}
+$('refresh').onclick=history;sb.auth.onAuthStateChange((_e,s)=>{user=s?.user||null;render()});session();
+</script></body></html>
