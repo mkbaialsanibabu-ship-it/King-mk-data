@@ -325,7 +325,7 @@ function renderAnalysis(home,away,competition,r,details,injuries,fixture){
  latestShareReport=report;
  $('shareMatchReport').onclick=()=>shareText(latestShareReport);
  $('copyMatchReport').onclick=()=>copyText(latestShareReport);
-\n const note=document.createElement('p');note.className='muted';note.textContent=tr('extra');$('result').appendChild(note);
+ const note=document.createElement('p');note.className='muted';note.textContent=tr('extra');$('result').appendChild(note);
 }
 $('analyzeSelected').onclick=async()=>{
  const f=fixtures.find(x=>String(x.fixture?.id)===$('fixtureSelect').value);if(!f)return;
