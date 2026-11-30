@@ -80,7 +80,8 @@ button:active{transform:scale(.98)}
 <button id="googleLogin" class="google" type="button">Continue with Google</button>
 </div>
 <section id="app" class="hidden">
-<div class="hero-banner"><div class="hero-copy"><span class="hero-kicker">⚽ KING MK SPORTS INTELLIGENCE</span><h2>Football analysis, made smarter.</h2><p>Nazarin wasanni ta atomatik, kididdiga da kwatanta ƙungiyoyi — duk a wuri guda.</p></div><div class="hero-ball" aria-hidden="true">⚽</div></div><div class="sport-roadmap"><span class="sport-chip"><strong>⚽ Football</strong> · Aiki yanzu</span><span class="sport-chip soon">🏀 Basketball · Yana zuwa</span><span class="sport-chip soon">🎾 Tennis · Yana zuwa</span><span class="sport-chip soon">🏏 Cricket · Yana zuwa</span></div><div class="card"><h1 class="gold">Dashboard</h1><p id="welcome" class="muted"></p><div class="share-card"><h3>👑 Ka gayyato abokanka</h3><p>Ka raba KING MK SPORTY ANALYZER da abokanka domin su gwada nazarin wasanni da kansu.</p><div class="growth-actions"><button id="inviteFriends" class="primary" type="button">📲 Gayyato abokai</button></div></div>\n<div class="alert">Muhimmi: Sakamakon wasa ba shi da tabbas. Wannan app na bayar da nazari ne kawai; babu tabbacin cin fare ko samun kuɗi.</div></div>
+<div class="hero-banner"><div class="hero-copy"><span class="hero-kicker">⚽ KING MK SPORTS INTELLIGENCE</span><h2>Football analysis, made smarter.</h2><p>Nazarin wasanni ta atomatik, kididdiga da kwatanta ƙungiyoyi — duk a wuri guda.</p></div><div class="hero-ball" aria-hidden="true">⚽</div></div><div class="sport-roadmap"><span class="sport-chip"><strong>⚽ Football</strong> · Aiki yanzu</span><span class="sport-chip soon">🏀 Basketball · Yana zuwa</span><span class="sport-chip soon">🎾 Tennis · Yana zuwa</span><span class="sport-chip soon">🏏 Cricket · Yana zuwa</span></div><div class="card"><h1 class="gold">Dashboard</h1><p id="welcome" class="muted"></p><div class="share-card"><h3>👑 Ka gayyato abokanka</h3><p>Ka raba KING MK SPORTY ANALYZER da abokanka domin su gwada nazarin wasanni da kansu.</p><div class="growth-actions"><button id="inviteFriends" class="primary" type="button">📲 Gayyato abokai</button></div></div>
+<div class="alert">Muhimmi: Sakamakon wasa ba shi da tabbas. Wannan app na bayar da nazari ne kawai; babu tabbacin cin fare ko samun kuɗi.</div></div>
 <div class="card">
 <h2>Automatic Match Analysis / Nazarin wasa ta atomatik</h2>
 <p class="muted">Zaɓi kwanan wata, sannan app zai nemo wasannin da aka tsara. Ka zaɓi wasa ɗaya; app zai samo bayanan ƙungiyoyin ya yi nazari.</p>
@@ -147,7 +148,8 @@ async function shareText(text){
  }catch(e){if(e?.name!=='AbortError')alert('Ba a iya rabawa yanzu. Gwada sakewa.')}
 }
 $('inviteFriends').onclick=()=>shareText('👑 Ka gwada KING MK SPORTY ANALYZER!\nNazarin wasannin ƙwallon ƙafa, kwatancen ƙungiyoyi da bayanan wasa a wuri guda.\n'+window.location.origin+'\nLura: Nazari ne kawai; babu tabbacin sakamakon wasa.');
-\nfunction localDate(){const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
+
+function localDate(){const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
 $('matchDate').value=localDate();
 let fixtures=[];
 function pct(v){const n=parseFloat(String(v??'').replace('%',''));return Number.isFinite(n)?n:null}
