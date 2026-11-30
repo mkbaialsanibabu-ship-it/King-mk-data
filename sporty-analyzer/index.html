@@ -70,7 +70,7 @@ button:active{transform:scale(.98)}
 @media(max-width:420px){.match-identity{gap:6px;padding:13px}.identity-team img{width:48px;height:48px}.identity-vs{font-size:14px}}
 </style></head>
 <body><main class="wrap">
-<header class="top"><div class="logo">KING MK <span class="gold">SPORTY ANALYZER</span></div><div class="tabs"><button id="logout" class="hidden">Logout</button></div></header>
+<header class="top"><div class="logo">KING MK <span class="gold">SPORTY ANALYZER</span></div><div class="tabs"><label for="languageSelect">Language / Harshe</label><select id="languageSelect" style="width:auto;min-width:125px;padding:8px"><option value="ha">🇳🇬 Hausa</option><option value="en">🇬🇧 English</option><option value="ar">🇸🇦 العربية</option><option value="fr">🇫🇷 Français</option><option value="es">🇪🇸 Español</option></select><button id="logout" class="hidden">Logout</button></div></header>
 <div id="auth" class="card" style="max-width:470px;margin:7vh auto">
 <h1 class="gold">Barka da zuwa</h1><p class="muted">Nazarin ƙwallon ƙafa cikin Hausa da English.</p>
 <div class="tabs"><button id="showLogin" class="primary">Login</button><button id="showSignup">Create Account</button></div>
@@ -99,13 +99,38 @@ button:active{transform:scale(.98)}
 <p class="muted">Bayanan wasanni da nazari suna fitowa daga API-Football. Samuwar fixtures, statistics, injuries da lineups na iya bambanta bisa gasar. Hasashe ba tabbaci ba ne.</p>
 </section></main>
 <script>
+
+const LANG={
+ha:{language:'Harshe',welcome:'Barka da zuwa',intro:'Nazarin ƙwallo cikin Hausa da manyan harsuna.',login:'Shiga',signup:'Buɗe account',email:'Imel',password:'Kalmar sirri',full:'Cikakken suna',create:'Ƙirƙiri account',forgot:'Na manta kalmar sirri?',google:'Ci gaba da Google',hero:'Nazarin ƙwallo cikin hikima.',heroText:'Nazarin wasanni ta atomatik, kididdiga da kwatanta ƙungiyoyi.',football:'Ƙwallon ƙafa',active:'Aiki yanzu',coming:'Yana zuwa',dashboard:'Babban allo',warning:'Muhimmi: Sakamakon wasa ba shi da tabbas. App ɗin nazari ne kawai.',analysis:'Nazarin wasa ta atomatik',help:'Zaɓi kwanan wata domin nemo wasanni da nazarin ƙungiyoyi.',date:'Ranar wasa',league:'Tace gasar (ba dole ba)',find:'Nemo wasanni',select:'Zaɓi wasa',analyze:'Yi nazari',history:'Tarihin nazari',refresh:'Sabunta tarihi',logout:'Fita',prediction:'Hasashen sakamako (1X2)',home:'Nasarar gida',draw:' kunnen doki',away:'Nasarar baƙo',likely:'Ƙungiyar da aka fi hasashe',goals:'Matsayin ƙwallaye daga API',advice:'Shawarar API',power:'Kwatancen ƙarfin ƙungiyoyi',powerHelp:'Kwatancen da aka gina daga bayanan da API ta bayar.',homeSide:'GIDA',awaySide:'BAƘO',noData:'Ba a samu ba',goalNote:'Lura: Ƙimomin API ne, ba lallai su zama ainihin sakamakon ƙwallaye ba.',saved:'An adana nazarin cikin tarihin account ɗinka.',finding:'Ana nemo wasanni...',analyzing:'Ana tattara bayanai da nazari...',noMatches:'Ba a samu wasa a wannan ranar ba.',extra:'Nazari daga API-Football ne. Wasu bayanai na iya rashin samuwa. Hasashe ne, ba tabbaci ba.'},
+en:{language:'Language',welcome:'Welcome',intro:'Football analysis in Hausa and major languages.',login:'Login',signup:'Create account',email:'Email',password:'Password',full:'Full name',create:'Create account',forgot:'Forgot password?',google:'Continue with Google',hero:'Football analysis, made smarter.',heroText:'Automatic match analysis, statistics and team comparisons.',football:'Football',active:'Available now',coming:'Coming soon',dashboard:'Dashboard',warning:'Important: Match results are uncertain. This app provides analysis only.',analysis:'Automatic match analysis',help:'Choose a date to find matches and analyze the teams.',date:'Match date',league:'Competition filter (optional)',find:'Find matches',select:'Select match',analyze:'Analyze match',history:'Analysis history',refresh:'Refresh history',logout:'Logout',prediction:'Match prediction (1X2)',home:'Home win',draw:'Draw',away:'Away win',likely:'Most likely outcome',goals:'Goal markets from API',advice:'API recommendation',power:'Team strength comparison',powerHelp:'Comparison based on data returned by the API.',homeSide:'HOME',awaySide:'AWAY',noData:'Not available',goalNote:'Note: These are API values, not necessarily the exact final score.',saved:'Analysis saved to your account history.',finding:'Finding matches...',analyzing:'Collecting data and analyzing...',noMatches:'No matches found for this date.',extra:'Analysis provided by API-Football. Some data may be unavailable. Predictions are not guarantees.'},
+ar:{language:'اللغة',welcome:'مرحباً بك',intro:'تحليل كرة القدم بلغات متعددة.',login:'تسجيل الدخول',signup:'إنشاء حساب',email:'البريد الإلكتروني',password:'كلمة المرور',full:'الاسم الكامل',create:'إنشاء حساب',forgot:'نسيت كلمة المرور؟',google:'المتابعة باستخدام Google',hero:'تحليل كرة القدم بذكاء.',heroText:'تحليل المباريات والإحصاءات ومقارنة الفرق.',football:'كرة القدم',active:'متاح الآن',coming:'قريباً',dashboard:'لوحة التحكم',warning:'مهم: النتائج غير مضمونة. التطبيق يقدم تحليلاً فقط.',analysis:'تحليل المباراة تلقائياً',help:'اختر التاريخ للبحث عن المباريات وتحليل الفرق.',date:'تاريخ المباراة',league:'تصفية البطولة (اختياري)',find:'البحث عن المباريات',select:'اختر مباراة',analyze:'تحليل المباراة',history:'سجل التحليلات',refresh:'تحديث السجل',logout:'تسجيل الخروج',prediction:'توقع النتيجة (1X2)',home:'فوز المضيف',draw:'تعادل',away:'فوز الضيف',likely:'النتيجة الأرجح',goals:'أسواق الأهداف من API',advice:'توصية API',power:'مقارنة قوة الفريقين',powerHelp:'مقارنة مبنية على بيانات API.',homeSide:'المضيف',awaySide:'الضيف',noData:'غير متوفر',goalNote:'هذه قيم API وليست بالضرورة النتيجة النهائية.',saved:'تم حفظ التحليل في السجل.',finding:'جارٍ البحث...',analyzing:'جارٍ جمع البيانات والتحليل...',noMatches:'لم يتم العثور على مباريات.',extra:'التحليل من API-Football وقد لا تتوفر بعض البيانات. التوقعات غير مضمونة.'},
+fr:{language:'Langue',welcome:'Bienvenue',intro:'Analyse du football en plusieurs langues.',login:'Connexion',signup:'Créer un compte',email:'E-mail',password:'Mot de passe',full:'Nom complet',create:'Créer un compte',forgot:'Mot de passe oublié ?',google:'Continuer avec Google',hero:'L’analyse du football, plus intelligente.',heroText:'Analyse automatique, statistiques et comparaison des équipes.',football:'Football',active:'Disponible',coming:'Bientôt',dashboard:'Tableau de bord',warning:'Important : les résultats ne sont pas garantis. Cette application fournit des analyses uniquement.',analysis:'Analyse automatique du match',help:'Choisissez une date pour trouver et analyser les matchs.',date:'Date du match',league:'Filtre de compétition (facultatif)',find:'Trouver les matchs',select:'Choisir un match',analyze:'Analyser le match',history:'Historique des analyses',refresh:'Actualiser',logout:'Déconnexion',prediction:'Pronostic du match (1X2)',home:'Victoire domicile',draw:'Match nul',away:'Victoire extérieur',likely:'Résultat le plus probable',goals:'Marchés de buts API',advice:'Conseil API',power:'Comparaison des équipes',powerHelp:'Comparaison basée sur les données de l’API.',homeSide:'DOMICILE',awaySide:'EXTÉRIEUR',noData:'Indisponible',goalNote:'Valeurs API, pas nécessairement le score final.',saved:'Analyse enregistrée dans votre historique.',finding:'Recherche des matchs...',analyzing:'Collecte des données et analyse...',noMatches:'Aucun match trouvé.',extra:'Analyse fournie par API-Football. Certaines données peuvent manquer.'},
+es:{language:'Idioma',welcome:'Bienvenido',intro:'Análisis de fútbol en varios idiomas.',login:'Iniciar sesión',signup:'Crear cuenta',email:'Correo electrónico',password:'Contraseña',full:'Nombre completo',create:'Crear cuenta',forgot:'¿Olvidaste tu contraseña?',google:'Continuar con Google',hero:'Análisis de fútbol más inteligente.',heroText:'Análisis automático, estadísticas y comparación de equipos.',football:'Fútbol',active:'Disponible',coming:'Próximamente',dashboard:'Panel',warning:'Importante: los resultados no están garantizados. Esta aplicación solo ofrece análisis.',analysis:'Análisis automático del partido',help:'Elige una fecha para buscar y analizar partidos.',date:'Fecha del partido',league:'Filtro de competición (opcional)',find:'Buscar partidos',select:'Seleccionar partido',analyze:'Analizar partido',history:'Historial de análisis',refresh:'Actualizar historial',logout:'Cerrar sesión',prediction:'Predicción del partido (1X2)',home:'Victoria local',draw:'Empate',away:'Victoria visitante',likely:'Resultado más probable',goals:'Mercados de goles API',advice:'Recomendación API',power:'Comparación de equipos',powerHelp:'Comparación basada en los datos de la API.',homeSide:'LOCAL',awaySide:'VISITANTE',noData:'No disponible',goalNote:'Valores de API, no necesariamente el marcador final.',saved:'Análisis guardado en tu historial.',finding:'Buscando partidos...',analyzing:'Recopilando datos y analizando...',noMatches:'No se encontraron partidos.',extra:'Análisis de API-Football. Algunos datos pueden no estar disponibles.'}
+};
+let language=localStorage.getItem('kmk-language')||'ha';
+function tr(k){return LANG[language]?.[k]||LANG.ha[k]||k}
+function applyLanguage(lang){
+ language=LANG[lang]?lang:'ha';localStorage.setItem('kmk-language',language);
+ document.documentElement.lang=language;document.documentElement.dir=language==='ar'?'rtl':'ltr';
+ $('languageSelect').value=language;$('languageSelect').previousElementSibling.textContent=tr('language');
+ const set=(id,k)=>{const el=$(id);if(el)el.textContent=tr(k)};
+ set('showLogin','login');set('showSignup','signup');set('forgot','forgot');set('googleLogin','google');set('logout','logout');
+ $('auth').querySelector('h1').textContent=tr('welcome');$('auth').querySelector('p').textContent=tr('intro');
+ const ll=$('loginForm').querySelectorAll('label');ll[0].textContent=tr('email');ll[1].textContent=tr('password');$('loginForm').querySelector('button[type=submit]').textContent=tr('login');
+ const sl=$('signupForm').querySelectorAll('label');sl[0].textContent=tr('full');sl[1].textContent=tr('email');sl[2].textContent=tr('password');$('signupForm').querySelector('button').textContent=tr('create');
+ $('app').querySelector('.hero-banner h2').textContent=tr('hero');$('app').querySelector('.hero-banner p').textContent=tr('heroText');
+ const chips=$('app').querySelectorAll('.sport-chip');chips[0].innerHTML='<strong>⚽ '+tr('football')+'</strong> · '+tr('active');for(let i=1;i<chips.length;i++)chips[i].textContent=chips[i].textContent.split('·')[0].trim()+' · '+tr('coming');
+ const cards=$('app').querySelectorAll('.card');cards[0].querySelector('h1').textContent=tr('dashboard');cards[0].querySelector('.alert').textContent=tr('warning');
+ cards[1].querySelector('h2').textContent=tr('analysis');cards[1].querySelector('p').textContent=tr('help');const labels=cards[1].querySelectorAll('.field label');labels[0].textContent=tr('date');labels[1].textContent=tr('league');labels[2].textContent=tr('select');set('loadFixtures','find');set('analyzeSelected','analyze');
+ cards[2].querySelector('h2').textContent=tr('history');set('refresh','refresh');
+}
 const SB_URL='https://gbzgjwinlqwthbekmcsz.supabase.co';
 const SB_KEY='sb_publishable_wnjrSGIj0VPhyACsBQdH6w_XFGjGJ3a';
 const sb=window.supabase.createClient(SB_URL,SB_KEY);let user=null;const $=id=>document.getElementById(id);
 function msg(t){$('authMsg').textContent=t}
 function authMode(sign){$('loginForm').classList.toggle('hidden',sign);$('signupForm').classList.toggle('hidden',!sign);$('showLogin').classList.toggle('primary',!sign);$('showSignup').classList.toggle('primary',sign);msg('')}
-$('showLogin').onclick=()=>authMode(false);$('showSignup').onclick=()=>authMode(true);
-async function session(){const {data}=await sb.auth.getSession();user=data.session?.user||null;render()}
+$('showLogin').onclick=()=>authMode(false);$('showSignup').onclick=()=>authMode(true);$('languageSelect').onchange=e=>applyLanguage(e.target.value);
+async function session(){const {data}=await sb.auth.getSession();user=data.session?.user||null;render();applyLanguage(language)}
 function render(){$('auth').classList.toggle('hidden',!!user);$('app').classList.toggle('hidden',!user);$('logout').classList.toggle('hidden',!user);if(user){$('welcome').textContent='Logged in: '+(user.email||user.user_metadata?.full_name||'Google user');history()}}
 $('googleLogin').onclick=async()=>{msg('Ana buɗe Google login...');const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.origin}});if(error)msg(error.message)};
 $('loginForm').onsubmit=async e=>{e.preventDefault();msg('Ana shiga...');const {data,error}=await sb.auth.signInWithPassword({email:$('loginEmail').value,password:$('loginPass').value});if(error)msg(error.message);else{user=data.user;render()}};
@@ -119,7 +144,7 @@ function pct(v){const n=parseFloat(String(v??'').replace('%',''));return Number.
 function showFixture(f){const h=f.teams?.home?.name||'Home',a=f.teams?.away?.name||'Away',dt=f.fixture?.date?new Date(f.fixture.date).toLocaleString():'Time unavailable';$('fixtureInfo').textContent=h+' vs '+a+' | '+(f.league?.name||'Competition')+' | '+dt}
 $('loadFixtures').onclick=async()=>{
  const date=$('matchDate').value;if(!date){$('fixtureStatus').textContent='Zaɓi kwanan wata.';return}
- $('loadFixtures').disabled=true;$('fixtureStatus').textContent='Ana nemo wasanni...';$('fixtureSelect').disabled=true;$('analyzeSelected').disabled=true;$('result').textContent='';
+ $('loadFixtures').disabled=true;$('fixtureStatus').textContent=tr('finding');$('fixtureSelect').disabled=true;$('analyzeSelected').disabled=true;$('result').textContent='';
  try{
   const {data,error}=await sb.functions.invoke('football-data',{body:{action:'fixtures',date,league:$('leagueFilter').value.trim()||null}});
   if(error)throw error;if(data?.error)throw new Error(data.error);
@@ -127,7 +152,7 @@ $('loadFixtures').onclick=async()=>{
   const leagueTerm=$('leagueFilter').value.trim().toLowerCase();
   if(leagueTerm)fixtures=fixtures.filter(f=>(f.league?.name||'').toLowerCase().includes(leagueTerm));
   $('fixtureSelect').replaceChildren();
-  if(!fixtures.length){const empty=document.createElement('option');empty.value='';empty.textContent='Babu wasa da aka samu a wannan ranar';$('fixtureSelect').appendChild(empty);$('fixtureStatus').textContent='Ba a samu wasa ba. Gwada wata rana ko cire sunan gasar.';return}
+  if(!fixtures.length){const empty=document.createElement('option');empty.value='';empty.textContent=tr('noMatches');$('fixtureSelect').appendChild(empty);$('fixtureStatus').textContent='Ba a samu wasa ba. Gwada wata rana ko cire sunan gasar.';return}
   const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='-- Zaɓi wasa --';$('fixtureSelect').appendChild(placeholder);
   fixtures.forEach(f=>{const option=document.createElement('option');option.value=String(f.fixture.id);option.textContent=(f.league?.name||'')+' — '+(f.teams?.home?.name||'Home')+' vs '+(f.teams?.away?.name||'Away');$('fixtureSelect').appendChild(option)});
   $('fixtureSelect').disabled=false;$('fixtureStatus').textContent='An samu wasanni '+fixtures.length+'. Zaɓi wanda kake son nazari.';
@@ -145,7 +170,7 @@ function addAnalysisCard(title, rows){
  rows.forEach(([label,value])=>{const row=document.createElement('div');row.className='metric-row';const name=document.createElement('span');name.textContent=label;const val=document.createElement('b');val.textContent=value;row.append(name,val);card.appendChild(row)});
  $('result').appendChild(card);
 }
-function metricValue(v){if(v===null||v===undefined||v==='')return 'Ba a samu ba';return typeof v==='object'?JSON.stringify(v):String(v)}
+function metricValue(v){if(v===null||v===undefined||v==='')return tr('noData');return typeof v==='object'?JSON.stringify(v):String(v)}
 
 function addPowerCenter(comparison,home,away){
  const keys=[['form','Form'],['att','Attack'],['def','Defense'],['goalkeeper','Goalkeeper'],['total','Overall strength']];
@@ -158,14 +183,14 @@ function addPowerCenter(comparison,home,away){
   }
  });
  const card=document.createElement('section');card.className='analysis-card power-center';
- const title=document.createElement('h3');title.textContent='⚔️ Team Power Radar & Head-to-Head';card.appendChild(title);
- const intro=document.createElement('p');intro.className='muted';intro.textContent='Kwatancen da aka gina daga ƙimomin da API ta dawo da su. Idan bayanin bai samu ba, ba za a ƙirƙiri ƙima ba.';card.appendChild(intro);
+ const title=document.createElement('h3');title.textContent='⚔️ '+tr('power');card.appendChild(title);
+ const intro=document.createElement('p');intro.className='muted';intro.textContent=tr('powerHelp');card.appendChild(intro);
  const duel=document.createElement('div');duel.className='power-duel';
  const homeBox=document.createElement('div');homeBox.className='power-team';
  const awayBox=document.createElement('div');awayBox.className='power-team away';
  const hname=document.createElement('b');hname.textContent=home;const aname=document.createElement('b');aname.textContent=away;
  homeBox.appendChild(hname);awayBox.appendChild(aname);
- const hv=document.createElement('span');hv.className='power-side-label';hv.textContent='GIDA';const av=document.createElement('span');av.className='power-side-label';av.textContent='BAƘO';
+ const hv=document.createElement('span');hv.className='power-side-label';hv.textContent=tr('homeSide');const av=document.createElement('span');av.className='power-side-label';av.textContent=tr('awaySide');
  homeBox.appendChild(hv);awayBox.appendChild(av);duel.append(homeBox,awayBox);card.appendChild(duel);
  if(!points.length){const empty=document.createElement('p');empty.className='muted';empty.textContent='Ba a samu ƙimomin lamba da suka isa gina radar ba tukuna. Duba kwatancen ƙungiyoyi a ƙasa.';card.appendChild(empty);}
  else{
@@ -237,11 +262,11 @@ const metricHelp={
 function renderAnalysis(home,away,competition,r,details,injuries,fixture){
  $('result').replaceChildren();
  $('result').appendChild(renderTeamIdentity(fixture,home,away));
- const league=document.createElement('p');league.className='muted';league.textContent='Gasa: '+(competition||'Ba a sani ba');$('result').appendChild(league);
- addAnalysisCard('Hasashen sakamako (1X2)',[['Nasarar gida',r.home==null?'—':r.home+'%'],[' kunnen doki (Draw)',r.draw==null?'—':r.draw+'%'],['Nasarar baƙo',r.away==null?'—':r.away+'%'],['Ƙungiyar da aka fi hasashe',r.winner]]);
- addAnalysisCard('Matsayin ƙwallaye da API ta bayar',[['Gida — '+home,metricValue(r.goals.home)],['Baƙo — '+away,metricValue(r.goals.away)]]);
- const goalNote=document.createElement('p');goalNote.className='muted';goalNote.textContent='Lura: Waɗannan ƙimomi na API ne; ba a ɗauke su a matsayin ainihin adadin ƙwallayen da za a ci ba.';$('result').appendChild(goalNote);
- addAnalysisCard('Shawarar API',[['Shawara',r.advice]]);
+ const league=document.createElement('p');league.className='muted';league.textContent='Competition: '+(competition||tr('noData'));$('result').appendChild(league);
+ addAnalysisCard(tr('prediction'),[[tr('home'),r.home==null?'—':r.home+'%'],[tr('draw'),r.draw==null?'—':r.draw+'%'],[tr('away'),r.away==null?'—':r.away+'%'],[tr('likely'),r.winner]]);
+ addAnalysisCard(tr('goals'),[['Gida — '+home,metricValue(r.goals.home)],['Baƙo — '+away,metricValue(r.goals.away)]]);
+ const goalNote=document.createElement('p');goalNote.className='muted';goalNote.textContent=tr('goalNote');$('result').appendChild(goalNote);
+ addAnalysisCard(tr('advice'),[['Shawara',r.advice]]);
  const labels={form:'Form — wasannin baya',att:'Attack — kai hari',def:'Defense — tsaro',goalkeeper:'Goalkeeper — mai tsaron gida',h2h:'Head to Head — tarihin fafatawa',poisson_distribution:'Poisson — ƙididdigar ƙwallaye',goals:'Goals — ƙwallaye',total:'Jimillar ƙarfin ƙungiya'};
  const comparison=r.comparison||{};
  addPowerCenter(comparison,home,away);
@@ -258,11 +283,11 @@ function renderAnalysis(home,away,competition,r,details,injuries,fixture){
    if(help){const card=$('result').lastElementChild;const desc=document.createElement('p');desc.className='metric-explain';desc.textContent=help;card.appendChild(desc);}
  });
  renderExtraData(details,injuries,home,away);
- const note=document.createElement('p');note.className='muted';note.textContent='An samo wannan nazari daga API-Football. Wasu bayanai na iya rashin samuwa ga wasu gasa ko kafin lokacin wasa. Hasashe ne, ba tabbacin sakamako ba.';$('result').appendChild(note);
+ const note=document.createElement('p');note.className='muted';note.textContent=tr('extra');$('result').appendChild(note);
 }
 $('analyzeSelected').onclick=async()=>{
  const f=fixtures.find(x=>String(x.fixture?.id)===$('fixtureSelect').value);if(!f)return;
- $('analyzeSelected').disabled=true;$('result').textContent='Ana tattara bayanai da nazarin ƙungiyoyin...';
+ $('analyzeSelected').disabled=true;$('result').textContent=tr('analyzing');
  try{
   const {data,error}=await sb.functions.invoke('football-data',{body:{action:'analysis',fixture:f.fixture.id}});
   if(error)throw error;if(data?.error)throw new Error(data.error);
@@ -270,11 +295,11 @@ $('analyzeSelected').onclick=async()=>{
   const result={home:pct(pctg.home),draw:pct(pctg.draw),away:pct(pctg.away),winner:pr.winner?.name||'Ba a iya tantancewa',advice:pr.advice||'Babu shawara daga mai samar da bayanai',goals:pr.goals||{},comparison:p.comparison||{},source:'API-Football'};
   const comp=f.league?.name||'';
   renderAnalysis(f.teams.home.name,f.teams.away.name,comp,result,data.fixtureDetails,data.injuries,f);
-  await save(f.teams.home.name,f.teams.away.name,comp,{fixture:f},result,'automatic');const savedNote=document.createElement('p');savedNote.className='muted';savedNote.textContent='An adana nazarin cikin tarihin account ɗinka.';$('result').appendChild(savedNote);history();
+  await save(f.teams.home.name,f.teams.away.name,comp,{fixture:f},result,'automatic');const savedNote=document.createElement('p');savedNote.className='muted';savedNote.textContent=tr('saved');$('result').appendChild(savedNote);history();
  }catch(e){$('result').textContent='Ba a kammala nazari ba: '+(e.message||'Kuskuren sabis.');}
  finally{$('analyzeSelected').disabled=false}
 };
 async function save(h,a,comp,input,result,type='automatic'){const {error}=await sb.from('match_analyses').insert({user_id:user.id,home_team:h,away_team:a,competition:comp||null,input_data:input,analysis_result:result,analysis_type:type});if(error)throw error}
 async function history(){if(!user){$('history').textContent='';return}$('history').textContent='Ana loda tarihin nazari...';const activeUserId=user.id;const {data,error}=await sb.from('match_analyses').select('home_team,away_team,competition,analysis_result,analysis_type,created_at').eq('user_id',activeUserId).order('created_at',{ascending:false}).limit(50);if(user?.id!==activeUserId)return;if(error){$('history').textContent='An kasa loda tarihi: '+error.message;return}$('history').textContent=data?.length?data.map(x=>new Date(x.created_at).toLocaleString()+' — '+x.home_team+' vs '+x.away_team+' | '+(x.analysis_type==='automatic'?'Automatic':'Manual')+' | '+(x.analysis_result?.winner||('1 '+(x.analysis_result?.home??'—')+'% X '+(x.analysis_result?.draw??'—')+'% 2 '+(x.analysis_result?.away??'—')+'%'))).join('\n'):'Babu tarihin nazari a wannan account tukuna.'}
-$('refresh').onclick=history;sb.auth.onAuthStateChange((_e,s)=>{user=s?.user||null;render()});session();
+$('refresh').onclick=history;sb.auth.onAuthStateChange((_e,s)=>{user=s?.user||null;render();applyLanguage(language)});$('languageSelect').onchange=e=>applyLanguage(e.target.value);applyLanguage(language);session();
 </script></body></html>
