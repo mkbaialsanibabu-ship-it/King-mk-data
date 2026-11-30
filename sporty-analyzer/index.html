@@ -138,6 +138,7 @@ $('signupForm').onsubmit=async e=>{e.preventDefault();msg('Ana ƙirƙirar accoun
 $('forgot').onclick=async()=>{const email=$('loginEmail').value;if(!email)return msg('Shigar da email ɗinka tukuna.');const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin});msg(error?error.message:'An aika hanyar canza password idan email ɗin yana nan.')};
 $('logout').onclick=async()=>{await sb.auth.signOut();user=null;render()};
 let latestShareReport='';
+async function copyText(text){try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text);alert('An kwafe rahoton. Ka manna shi a WhatsApp.');return}const area=document.createElement('textarea');area.value=text;area.style.position='fixed';area.style.opacity='0';document.body.appendChild(area);area.select();const ok=document.execCommand('copy');area.remove();alert(ok?'An kwafe rahoton.':'Ba a iya kwafa ba.')}catch(e){alert('Ba a iya kwafa ba.')}}
 async function shareText(text){
  try{
   if(navigator.share){await navigator.share({title:'KING MK SPORTY ANALYZER',text});return}
@@ -323,7 +324,7 @@ function renderAnalysis(home,away,competition,r,details,injuries,fixture){
  const report=['👑 KING MK SPORTY ANALYZER','⚽ '+home+' vs '+away,'Gasa: '+(competition||'Ba a samu ba'),'','HASASHEN API (1X2)','Gida: '+(r.home==null?'—':r.home+'%'),'Canjaras: '+(r.draw==null?'—':r.draw+'%'),'Baƙo: '+(r.away==null?'—':r.away+'%'),'Mafi yiwuwa: '+(r.winner||'Ba a tantance ba'),'','Shawarar API: '+(r.advice||'Ba a samu ba'),'','Muhimmi: Waɗannan bayanan nazari ne kawai. Ba tabbacin sakamakon wasa ko shawarar fare ba.','Duba app: '+window.location.origin].join('\n');
  latestShareReport=report;
  $('shareMatchReport').onclick=()=>shareText(latestShareReport);
- $('copyMatchReport').onclick=()=>shareText(latestShareReport);
+ $('copyMatchReport').onclick=()=>copyText(latestShareReport);
 \n const note=document.createElement('p');note.className='muted';note.textContent=tr('extra');$('result').appendChild(note);
 }
 $('analyzeSelected').onclick=async()=>{
