@@ -86,7 +86,7 @@ button:active{transform:scale(.98)}
 <h2>👑 Credit Wallet / Asusun Credits</h2>
 <div class="statgrid"><div class="stat"><b id="creditBalance">0</b><span>Available Credits</span></div><div class="stat"><b>₦1</b><span>1 Credit = ₦1</span></div><div class="stat"><b>50</b><span>Credits per analysis</span></div></div>
 <p class="muted">Nazarin wasa guda yana cin 50 credits. Za a cire su ne bayan an samu nasarar nazari. Idan bayanan wasa sun kasa dawowa, ba za a cire credits ba.</p>
-<div class="growth-actions"><button id="buyCredits" class="primary" type="button">💳 Buy Credits / Sayi Credits</button><button id="refreshWallet" type="button">↻ Refresh Wallet</button></div>
+<div class="field"><label for="creditPackage">Zaɓi adadin kuɗin da za ka saka</label><select id="creditPackage"><option value="500">₦500 — 500 Credits</option><option value="1000">₦1,000 — 1,000 Credits</option><option value="2000">₦2,000 — 2,000 Credits</option><option value="5000">₦5,000 — 5,000 Credits</option><option value="10000">₦10,000 — 10,000 Credits</option></select></div><div class="growth-actions"><button id="buyCredits" class="primary" type="button">💳 Pay with Flutterwave / Sayi Credits</button><button id="refreshWallet" type="button">↻ Refresh Wallet</button></div>
 <div id="walletMessage" class="muted" aria-live="polite">Ana loda wallet...</div>
 <div id="creditHistory" class="result muted"></div>
 </div>
@@ -140,7 +140,24 @@ const sb=window.supabase.createClient(SB_URL,SB_KEY);let user=null;const $=id=>d
 function msg(t){$('authMsg').textContent=t}
 function authMode(sign){$('loginForm').classList.toggle('hidden',sign);$('signupForm').classList.toggle('hidden',!sign);$('showLogin').classList.toggle('primary',!sign);$('showSignup').classList.toggle('primary',sign);msg('')}
 $('showLogin').onclick=()=>authMode(false);$('showSignup').onclick=()=>authMode(true);$('languageSelect').onchange=e=>applyLanguage(e.target.value);
-async function session(){const {data}=await sb.auth.getSession();user=data.session?.user||null;render();applyLanguage(language)}
+async function session(){const {data}=await sb.auth.getSession();user=data.session?.user||null;render();applyLanguage(language);if(user)await processFlutterwaveReturn()}
+async function processFlutterwaveReturn(){
+ const params=new URLSearchParams(window.location.search);
+ const txRef=params.get('tx_ref'),transactionId=params.get('transaction_id'),status=params.get('status');
+ if(!txRef)return;
+ if(status==='successful'&&transactionId){
+  $('walletMessage').textContent='Ana tabbatar da biyan Flutterwave...';
+  try{
+   const {data,error}=await sb.functions.invoke('football-data',{body:{action:'verify-payment',tx_ref:txRef,transaction_id:transactionId}});
+   if(error)throw error;
+   if(data?.success){$('walletMessage').textContent='An tabbatar! An saka '+Number(data.credits).toLocaleString()+' credits a wallet ɗinka.';await loadWallet()}
+   else $('walletMessage').textContent=data?.error||'Ba a tabbatar da biyan kuɗin ba. Ka sake gwadawa daga wallet.';
+  }catch(e){$('walletMessage').textContent='An kasa tabbatar da biyan kuɗin yanzu. Ka danna Refresh Wallet bayan ka dawo.'}
+ }else{
+  $('walletMessage').textContent='Ba a kammala biyan kuɗin ba. Ba a cire kuɗi ko ƙara credits ba.';
+ }
+ history.replaceState({},document.title,window.location.pathname+window.location.hash);
+}
 function render(){$('auth').classList.toggle('hidden',!!user);$('app').classList.toggle('hidden',!user);$('logout').classList.toggle('hidden',!user);if(user){$('welcome').textContent='Logged in: '+(user.email||user.user_metadata?.full_name||'Google user');history();loadWallet()}}
 $('googleLogin').onclick=async()=>{msg('Ana buɗe Google login...');const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.origin}});if(error)msg(error.message)};
 $('loginForm').onsubmit=async e=>{e.preventDefault();msg('Ana shiga...');const {data,error}=await sb.auth.signInWithPassword({email:$('loginEmail').value,password:$('loginPass').value});if(error)msg(error.message);else{user=data.user;render()}};
@@ -160,7 +177,16 @@ async function loadWallet(){
  }catch(e){$('walletMessage').textContent='Ba a iya loda wallet ba: '+(e.message||'Kuskure')};
 }
 $('refreshWallet').onclick=loadWallet;
-$('buyCredits').onclick=()=>alert('Za mu kunna sayen credits ta atomatik bayan an zaɓi kuma an haɗa payment gateway. A halin yanzu babu hanyar biyan kuɗi da aka haɗa.');
+$('buyCredits').onclick=async()=>{
+ const amount=Number($('creditPackage').value);
+ $('buyCredits').disabled=true;$('walletMessage').textContent='Ana shirya shafin biyan kuɗi...';
+ try{
+  const {data,error}=await sb.functions.invoke('football-data',{body:{action:'create-payment',amount}});
+  if(error)throw error;if(data?.error)throw new Error(data.error);
+  if(!data?.link)throw new Error('Ba a samu payment link ba.');
+  window.location.assign(data.link);
+ }catch(e){$('walletMessage').textContent='Ba a iya fara biyan kuɗi ba: '+(e.message||'Kuskure');$('buyCredits').disabled=false}
+};
 
 let latestShareReport='';
 async function copyText(text){try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text);alert('An kwafe rahoton. Ka manna shi a WhatsApp.');return}const area=document.createElement('textarea');area.value=text;area.style.position='fixed';area.style.opacity='0';document.body.appendChild(area);area.select();const ok=document.execCommand('copy');area.remove();alert(ok?'An kwafe rahoton.':'Ba a iya kwafa ba.')}catch(e){alert('Ba a iya kwafa ba.')}}
