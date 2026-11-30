@@ -264,7 +264,8 @@ $('loadFixtures').onclick=async()=>{
   if(!fixtures.length){const empty=document.createElement('option');empty.value='';empty.textContent=tr('noMatches');$('fixtureSelect').appendChild(empty);$('fixtureStatus').textContent='Ba a samu wasa ba. Gwada wata rana ko cire sunan gasar.';return}
   const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='-- Zaɓi wasa --';$('fixtureSelect').appendChild(placeholder);
   renderSmartDiscovery(fixtures);
-  fixtures.forEach(f=>{const option=document.createElement('option');option.value=String(f.fixture.id);option.textContent=(f.league?.name||'')+' — '+(f.teams?.home?.name||'Home')+' vs '+(f.teams?.away?.name||'Away');$('fixtureSelect').appendChild(option)});
+  fixtures.forEach(f=>{const option=document.createElement('option');option.value=String(f.fixture.id);const live=isFixtureLive(f);const elapsed=f.fixture?.status?.elapsed;const mark=live?'🔴 LIVE'+(elapsed!=null?' '+elapsed+"'":'')+' · ':'';
+ option.textContent=mark+(f.league?.name||'')+' — '+(f.teams?.home?.name||'Home')+' vs '+(f.teams?.away?.name||'Away');$('fixtureSelect').appendChild(option)});
   $('fixtureSelect').disabled=false;$('fixtureStatus').textContent='An samu wasanni '+fixtures.length+'. Zaɓi wanda kake son nazari.';
  }catch(e){$('fixtureStatus').textContent='Matsala: '+(e.message||'Ba a iya nemo wasanni ba.');}
  finally{$('loadFixtures').disabled=false}
