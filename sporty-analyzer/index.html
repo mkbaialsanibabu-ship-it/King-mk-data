@@ -105,6 +105,10 @@ button:active{transform:scale(.98)}
 .smk-mini-pitch:after{content:"";position:absolute;width:38px;height:38px;border:1px solid #d8efdb;border-radius:50%;left:calc(50% - 19px);top:calc(50% - 19px)}
 .smk-mini-ball{position:absolute;z-index:2;left:50%;top:50%;font-size:21px;transform:translate(-50%,-50%);transition:left 1.1s ease,top 1.1s ease;filter:drop-shadow(0 2px 3px #001);animation:ballRoll .65s linear infinite}
 .smk-mini-meta{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:#dce8d9}
+.pitch-carrier{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);font-size:clamp(15px,2.8vw,22px);filter:drop-shadow(0 2px 3px #001);transition:left 1.1s ease,top 1.1s ease;animation:carrierRun .48s ease-in-out infinite alternate;pointer-events:none}
+.pitch-carrier small{display:block;font-size:8px;line-height:1;color:#fff;background:#071521e8;padding:2px 3px;border-radius:3px;white-space:nowrap;max-width:76px;overflow:hidden;text-overflow:ellipsis}
+@keyframes carrierRun{to{transform:translate(-50%,-58%) rotate(-5deg)}}
+
 
 </style></head>
 <body><main class="wrap">
@@ -591,6 +595,8 @@ function drawLiveTv(f,data){
   else by=32+(Math.abs((latest.elapsed||0)*7)%36);
  }
  ball.style.left=bx+'%';ball.style.top=by+'%';
+ const oldCarrier=$('liveTvPlayers').querySelector('.pitch-carrier');if(oldCarrier)oldCarrier.remove();
+ if(latest){const carrier=document.createElement('div');carrier.className='pitch-carrier';carrier.style.left=Math.max(4,Math.min(96,bx-3))+'%';carrier.style.top=by+'%';const playerName=latest.player?.name||latest.player_name||latest.player||latest.assist?.name||'Mai kai hari';carrier.textContent='🏃';const playerLabel=document.createElement('small');playerLabel.textContent=String(playerName);carrier.append(playerLabel);$('liveTvPlayers').append(carrier)}
  $('liveTvInfo').textContent=(entries.length?'An samu jerin ’yan wasa: ana nuna tsarin farawa/formation. ':'Ba a samu lineups ba tukuna. ')+(latest?'Alamar ƙwallo tana nuna yankin event na ƙarshe ('+latest.type+' / '+latest.detail+'). ':'Ba a samu event na ƙarshe ba. ')+'Wannan ba ainihin matsayin ƙwallo ko ’yan wasa kai tsaye ba.';
  const events=$('liveTvEvents');events.replaceChildren();const heading=document.createElement('h3');heading.textContent='⏱️ LIVE COMMENTARY & EVENTS';heading.style.color='#f4d27c';events.appendChild(heading);
  const list=(data.events||[]).slice().reverse();if(list.length){list.forEach(e=>{const row=document.createElement('div');row.className='live-tv-event';const time=document.createElement('time');time.textContent=e.elapsed==null?'—':e.elapsed+"'";const body=document.createElement('div');const title=document.createElement('b');title.textContent=[e.type,e.detail].filter(Boolean).join(' · ')||'Match event';const desc=document.createElement('p');desc.textContent=[e.player,e.team,e.assist?'Assist: '+e.assist:''].filter(Boolean).join(' — ');body.append(title,desc);row.append(time,body);events.appendChild(row)})}
@@ -636,7 +642,9 @@ function renderSportmonksLive(data){
    else if(text.includes('shot')){bx=side==='away'?85:15;by=30+(Number(latest.minute||0)%5)*10}
    else by=24+(Number(latest.minute||0)*13%52);
   }
-  ball.style.left=bx+'%';ball.style.top=by+'%';pitch.append(ball);card.append(pitch);
+  ball.style.left=bx+'%';ball.style.top=by+'%';
+  if(latest){const runner=document.createElement('span');runner.className='pitch-carrier';runner.style.left=Math.max(5,Math.min(95,bx-3))+'%';runner.style.top=by+'%';runner.textContent='🏃';const runnerName=document.createElement('small');runnerName.textContent=String(latest.player_name||latest.player?.name||latest.player||'Player');runner.append(runnerName);pitch.append(runner)}
+  pitch.append(ball);card.append(pitch);
   const metaLine=document.createElement('div');metaLine.className='smk-mini-meta';const minute=document.createElement('span');minute.textContent='● LIVE · '+(match.state?.name||'In play');const update=document.createElement('span');update.textContent='Ball/event auto';metaLine.append(minute,update);card.append(metaLine);
   const eventLine=document.createElement('p');eventLine.textContent='Events: '+events.length+(events.length?' · '+events.slice(-3).map(e=>(e.minute??e.minute_string??'')+' '+(e.player_name||e.player?.name||e.type?.name||'Event')).join(' | '):'');card.append(eventLine);panel.append(card);
  });
