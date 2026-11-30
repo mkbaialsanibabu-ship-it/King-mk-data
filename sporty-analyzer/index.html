@@ -90,6 +90,7 @@ button:active{transform:scale(.98)}
 <div class="field"><label>Competition filter / Gasar (optional)</label><input id="leagueFilter" placeholder="Premier League, La Liga..."></div>
 </div>
 <button id="loadFixtures" class="primary">Find matches / Nemo wasanni</button>
+<div id="smartDiscovery" class="analysis-card intel-center" style="margin-top:14px"><div class="intel-head"><h3>✨ SMART MATCH DISCOVERY</h3><span class="intel-tag">NAZARI MAI HANKALI</span></div><p class="muted">Bayan an nemo wasanni, nan za a nuna wadanda bayanansu suka fi cika da kuma wadanda hasashensu ya fi kusa.</p><div id="smartDiscoveryResults" class="intel-grid"><div class="intel-item"><b>—</b><span>Ana jiran nemo wasanni</span></div></div></div>
 <div id="fixtureStatus" class="status">Ana jiran zaɓin kwanan wata.</div>
 <div class="field"><label>Select match / Zaɓi wasa</label><select id="fixtureSelect" disabled><option value="">Da farko nemo wasanni</option></select></div>
 <div id="fixtureInfo" class="muted"></div>
@@ -153,6 +154,7 @@ function localDate(){const d=new Date();return new Date(d.getTime()-d.getTimezon
 $('matchDate').value=localDate();
 let fixtures=[];
 function pct(v){const n=parseFloat(String(v??'').replace('%',''));return Number.isFinite(n)?n:null}
+function renderSmartDiscovery(list){const root=$('smartDiscoveryResults');if(!root)return;root.replaceChildren();if(!list.length){const empty=document.createElement('div');empty.className='intel-item';empty.textContent='Ba a samu wasanni ba.';root.appendChild(empty);return}const ranked=list.map(f=>{const p=f.__prediction||{},pred=p.predictions||{},percent=pred.percent||{};const vals=[pct(percent.home),pct(percent.draw),pct(percent.away)];const has=vals.filter(v=>v!==null).length;const sorted=vals.filter(v=>v!==null).sort((a,b)=>b-a);const gap=sorted.length>1?sorted[0]-sorted[1]:null;const coverage=has===3?100:has===2?67:has===1?34:0;return {f,coverage,gap,has}}).sort((a,b)=>b.coverage-a.coverage||(a.gap??999)-(b.gap??999));const best=ranked[0];const close=ranked.filter(x=>x.gap!==null&&x.gap<8).length;const make=(v,t,d)=>{const box=document.createElement('div');box.className='intel-item';const b=document.createElement('b');b.textContent=v;const span=document.createElement('span');span.textContent=t+' — '+d;box.append(b,span);root.appendChild(box)};make(best?best.coverage+'%':'—','Mafi cikar hasashe','Cikar bayanan 1X2 daga API, ba ingancin hasashe ba.');make(String(ranked.length),'Wasannin da aka samo','Jimillar wasannin ranar da aka zaɓa.');make(String(close),'Hasashe masu kusa','Wasannin da tazarar manyan zaɓuɓɓuka ba ta kai 8% ba.');const note=document.createElement('p');note.className='metric-explain';note.textContent=best?'Wasa mai cikakken hasashen API: '+(best.f.teams?.home?.name||'Gida')+' vs '+(best.f.teams?.away?.name||'Baƙo')+'. Wannan yana nufin bayanan hasashe sun cika, ba cewa sakamakon ya fi tabbata ba.':'Ba a samu hasashen API don jerin wasannin ba tukuna.';root.appendChild(note)}
 function showFixture(f){const h=f.teams?.home?.name||'Home',a=f.teams?.away?.name||'Away',dt=f.fixture?.date?new Date(f.fixture.date).toLocaleString():'Time unavailable';$('fixtureInfo').textContent=h+' vs '+a+' | '+(f.league?.name||'Competition')+' | '+dt}
 $('loadFixtures').onclick=async()=>{
  const date=$('matchDate').value;if(!date){$('fixtureStatus').textContent='Zaɓi kwanan wata.';return}
@@ -166,7 +168,7 @@ $('loadFixtures').onclick=async()=>{
   $('fixtureSelect').replaceChildren();
   if(!fixtures.length){const empty=document.createElement('option');empty.value='';empty.textContent=tr('noMatches');$('fixtureSelect').appendChild(empty);$('fixtureStatus').textContent='Ba a samu wasa ba. Gwada wata rana ko cire sunan gasar.';return}
   const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='-- Zaɓi wasa --';$('fixtureSelect').appendChild(placeholder);
-  fixtures.forEach(f=>{const option=document.createElement('option');option.value=String(f.fixture.id);option.textContent=(f.league?.name||'')+' — '+(f.teams?.home?.name||'Home')+' vs '+(f.teams?.away?.name||'Away');$('fixtureSelect').appendChild(option)});
+  renderSmartDiscovery(fixtures);\n  fixtures.forEach(f=>{const option=document.createElement('option');option.value=String(f.fixture.id);option.textContent=(f.league?.name||'')+' — '+(f.teams?.home?.name||'Home')+' vs '+(f.teams?.away?.name||'Away');$('fixtureSelect').appendChild(option)});
   $('fixtureSelect').disabled=false;$('fixtureStatus').textContent='An samu wasanni '+fixtures.length+'. Zaɓi wanda kake son nazari.';
  }catch(e){$('fixtureStatus').textContent='Matsala: '+(e.message||'Ba a iya nemo wasanni ba.');}
  finally{$('loadFixtures').disabled=false}
