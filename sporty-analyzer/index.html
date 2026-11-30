@@ -62,6 +62,8 @@ $('loadFixtures').onclick=async()=>{
   const {data,error}=await sb.functions.invoke('football-data',{body:{action:'fixtures',date,league:$('leagueFilter').value.trim()||null}});
   if(error)throw error;if(data?.error)throw new Error(data.error);
   fixtures=data.fixtures||[];
+  const leagueTerm=$('leagueFilter').value.trim().toLowerCase();
+  if(leagueTerm)fixtures=fixtures.filter(f=>(f.league?.name||'').toLowerCase().includes(leagueTerm));
   $('fixtureSelect').innerHTML='';
   if(!fixtures.length){$('fixtureSelect').innerHTML='<option value="">Babu wasa da aka samu a wannan ranar</option>';$('fixtureStatus').textContent='Ba a samu wasa ba. Gwada wata rana ko cire sunan gasar.';return}
   $('fixtureSelect').innerHTML='<option value="">-- Zaɓi wasa --</option>'+fixtures.map(f=>'<option value="'+f.fixture.id+'">'+(f.league?.name||'')+' — '+(f.teams?.home?.name||'Home')+' vs '+(f.teams?.away?.name||'Away')+'</option>').join('');
@@ -90,6 +92,6 @@ $('analyzeSelected').onclick=async()=>{
  finally{$('analyzeSelected').disabled=false}
 };
 async function save(h,a,comp,input,result,type='automatic'){const {error}=await sb.from('match_analyses').insert({user_id:user.id,home_team:h,away_team:a,competition:comp||null,input_data:input,analysis_result:result,analysis_type:type});if(error)throw error}
-async function history(){if(!user)return;const {data,error}=await sb.from('match_analyses').select('home_team,away_team,competition,analysis_result,created_at').order('created_at',{ascending:false}).limit(20);$('history').textContent=error?'History error: '+error.message:(data?.length?data.map(x=>new Date(x.created_at).toLocaleString()+' — '+x.home_team+' vs '+x.away_team+' | '+(x.analysis_type==='automatic'?'Automatic':'Manual')+' | '+(x.analysis_result.winner||('1 '+(x.analysis_result.home??'—')+'% X '+(x.analysis_result.draw??'—')+'% 2 '+(x.analysis_result.away??'—')+'%'))).join('\n'):'Babu tarihin nazari tukuna.')}
+async function history(){if(!user)return;const {data,error}=await sb.from('match_analyses').select('home_team,away_team,competition,analysis_result,analysis_type,created_at').order('created_at',{ascending:false}).limit(20);$('history').textContent=error?'History error: '+error.message:(data?.length?data.map(x=>new Date(x.created_at).toLocaleString()+' — '+x.home_team+' vs '+x.away_team+' | '+(x.analysis_type==='automatic'?'Automatic':'Manual')+' | '+(x.analysis_result.winner||('1 '+(x.analysis_result.home??'—')+'% X '+(x.analysis_result.draw??'—')+'% 2 '+(x.analysis_result.away??'—')+'%'))).join('\n'):'Babu tarihin nazari tukuna.')}
 $('refresh').onclick=history;sb.auth.onAuthStateChange((_e,s)=>{user=s?.user||null;render()});session();
 </script></body></html>
