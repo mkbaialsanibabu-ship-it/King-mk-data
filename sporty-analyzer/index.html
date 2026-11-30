@@ -105,6 +105,7 @@ button:active{transform:scale(.98)}
 <button id="analyzeSelected" class="primary" disabled>Analyze selected match / Yi nazari</button>
 <button id="previewSelected" type="button" disabled>🆓 Free Match Preview / Dubawa kyauta</button>
 <div id="freePreview" class="analysis-grid" aria-live="polite"></div>
+<button id="liveRadarButton" type="button" disabled>📡 LIVE MATCH TURNING POINT RADAR</button><div id="liveRadarPanel" class="analysis-grid" aria-live="polite"></div>
 <div id="result" class="analysis-grid"></div>
 <div class="card" id="aiDoctorSection"><h2>🩺 AI MATCH DOCTOR — Wurin musamman</h2><p class="muted">Bayan cikakken nazarin wasa, rahoton AI Match Doctor zai bayyana a nan.</p><div id="aiDoctorPanel" class="analysis-grid"><div class="status">Zaɓi wasa ka yi Analyze domin ganin bayanin likitan wasa.</div></div></div>
 </div>
@@ -228,7 +229,7 @@ $('loadFixtures').onclick=async()=>{
 };
 $('fixtureSelect').onchange=()=>{
  const f=fixtures.find(x=>String(x.fixture?.id)===$('fixtureSelect').value);
- $('analyzeSelected').disabled=!f;$('previewSelected').disabled=!f;if(f){$('freePreview').replaceChildren();showFixture(f)}else{$('fixtureInfo').textContent='';$('freePreview').replaceChildren()}
+ $('analyzeSelected').disabled=!f;$('previewSelected').disabled=!f;$('liveRadarButton').disabled=!f;if(f){$('freePreview').replaceChildren();$('liveRadarPanel').replaceChildren();showFixture(f)}else{$('fixtureInfo').textContent='';$('freePreview').replaceChildren();$('liveRadarPanel').replaceChildren()}
 };
 
 function addAnalysisCard(title, rows){
@@ -512,6 +513,32 @@ function renderAnalysis(home,away,competition,r,details,injuries,fixture){
  $('copyMatchReport').onclick=()=>copyText(latestShareReport);
  const note=document.createElement('p');note.className='muted';note.textContent=tr('extra');$('result').appendChild(note);
 }
+$('liveRadarButton').onclick=async()=>{
+ const f=fixtures.find(x=>String(x.fixture?.id)===$('fixtureSelect').value);if(!f)return;
+ const out=$('liveRadarPanel'),btn=$('liveRadarButton'),status=f.fixture?.status?.short||'';
+ const live=['1H','HT','2H','ET','BT','P','SUSP','INT','LIVE'].includes(status);
+ if(!live){out.textContent='Wannan wasa ba ya gudana kai tsaye yanzu. Live Radar zai nuna bayanai ne idan wasan yana gudana kuma mai samar da bayanai ya kawo live statistics.';return}
+ btn.disabled=true;out.textContent='Ana ɗauko live events da statistics...';
+ try{
+  const {data,error}=await sb.functions.invoke('football-data',{body:{action:'live-radar',fixture:f.fixture.id}});
+  if(error)throw error;if(data?.error)throw new Error(data.error);
+  out.replaceChildren();
+  const card=document.createElement('section');card.className='analysis-card intel-center';
+  const head=document.createElement('h3');head.textContent='📡 LIVE MATCH TURNING POINT RADAR';card.appendChild(head);
+  const note=document.createElement('p');note.className='muted';note.textContent='Live data daga API-Football. Pressure indicator lissafi ne daga shots, shots on target da corners idan sun samu; ba official momentum metric ba.';card.appendChild(note);
+  const grid=document.createElement('div');grid.className='intel-grid';
+  (data.teams||[]).forEach(t=>{const box=document.createElement('div');box.className='intel-item';const b=document.createElement('b');b.textContent=t.team;const s=document.createElement('span');s.textContent='Shots: '+(t.shots??'—')+' · On target: '+(t.onTarget??'—')+' · Corners: '+(t.corners??'—')+' · Possession: '+(t.possession??'—');box.append(b,s);grid.appendChild(box)});
+  if(data.pressure){const p=document.createElement('div');p.className='status';p.textContent='Attack pressure indicator: '+data.pressure.home+' vs '+data.pressure.away+' — '+(data.pressure.leader==='Even'?'Daidaito':data.pressure.leader+' ne ke gaba')+'.';card.appendChild(p)}
+  else{const p=document.createElement('p');p.className='muted';p.textContent='Ba a samu isassun statistics don ƙididdige pressure indicator ba.';card.appendChild(p)}
+  card.appendChild(grid);
+  const timeline=document.createElement('div');timeline.className='analysis-card';const title=document.createElement('h3');title.textContent='⏱️ LIVE MATCH TIMELINE';timeline.appendChild(title);
+  if((data.events||[]).length){data.events.slice().reverse().forEach(e=>{const row=document.createElement('div');row.className='metric-row';const left=document.createElement('span');left.textContent=(e.elapsed==null?'—':e.elapsed+"'")+' · '+e.type+' / '+e.detail;const right=document.createElement('b');right.textContent=[e.player,e.team].filter(Boolean).join(' — ');row.append(left,right);timeline.appendChild(row)})}
+  else{const p=document.createElement('p');p.className='muted';p.textContent='Ba a samu live events ba tukuna.';timeline.appendChild(p)}
+  card.appendChild(timeline);out.appendChild(card);
+  const foot=document.createElement('p');foot.className='muted';foot.textContent='Sabunta ta danna maɓallin RADAR. Bayanan live na iya jinkirta ko rashin samuwa bisa gasar.';out.appendChild(foot);
+ }catch(e){out.textContent='Ba a iya loda Live Radar ba: '+(e.message||'Kuskuren sabis.')}
+ finally{btn.disabled=false}
+};
 $('previewSelected').onclick=async()=>{
  const f=fixtures.find(x=>String(x.fixture?.id)===$('fixtureSelect').value);if(!f)return;
  const btn=$('previewSelected'),out=$('freePreview');btn.disabled=true;out.textContent='Ana samo H2H da statistics kyauta...';
