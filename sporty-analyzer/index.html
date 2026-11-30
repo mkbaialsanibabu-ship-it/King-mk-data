@@ -82,6 +82,14 @@ button:active{transform:scale(.98)}
 <section id="app" class="hidden">
 <div class="hero-banner"><div class="hero-copy"><span class="hero-kicker">⚽ KING MK SPORTS INTELLIGENCE</span><h2>Football analysis, made smarter.</h2><p>Nazarin wasanni ta atomatik, kididdiga da kwatanta ƙungiyoyi — duk a wuri guda.</p></div><div class="hero-ball" aria-hidden="true">⚽</div></div><div class="sport-roadmap"><span class="sport-chip"><strong>⚽ Football</strong> · Aiki yanzu</span><span class="sport-chip soon">🏀 Basketball · Yana zuwa</span><span class="sport-chip soon">🎾 Tennis · Yana zuwa</span><span class="sport-chip soon">🏏 Cricket · Yana zuwa</span></div><div class="card"><h1 class="gold">Dashboard</h1><p id="welcome" class="muted"></p><div class="share-card"><h3>👑 Ka gayyato abokanka</h3><p>Ka raba KING MK SPORTY ANALYZER da abokanka domin su gwada nazarin wasanni da kansu.</p><div class="growth-actions"><button id="inviteFriends" class="primary" type="button">📲 Gayyato abokai</button></div></div>
 <div class="alert">Muhimmi: Sakamakon wasa ba shi da tabbas. Wannan app na bayar da nazari ne kawai; babu tabbacin cin fare ko samun kuɗi.</div></div>
+<div class="card" id="walletCard">
+<h2>👑 Credit Wallet / Asusun Credits</h2>
+<div class="statgrid"><div class="stat"><b id="creditBalance">0</b><span>Available Credits</span></div><div class="stat"><b>₦1</b><span>1 Credit = ₦1</span></div><div class="stat"><b>50</b><span>Credits per analysis</span></div></div>
+<p class="muted">Nazarin wasa guda yana cin 50 credits. Za a cire su ne bayan an samu nasarar nazari. Idan bayanan wasa sun kasa dawowa, ba za a cire credits ba.</p>
+<div class="growth-actions"><button id="buyCredits" class="primary" type="button">💳 Buy Credits / Sayi Credits</button><button id="refreshWallet" type="button">↻ Refresh Wallet</button></div>
+<div id="walletMessage" class="muted" aria-live="polite">Ana loda wallet...</div>
+<div id="creditHistory" class="result muted"></div>
+</div>
 <div class="card">
 <h2>Automatic Match Analysis / Nazarin wasa ta atomatik</h2>
 <p class="muted">Zaɓi kwanan wata, sannan app zai nemo wasannin da aka tsara. Ka zaɓi wasa ɗaya; app zai samo bayanan ƙungiyoyin ya yi nazari.</p>
@@ -133,12 +141,27 @@ function msg(t){$('authMsg').textContent=t}
 function authMode(sign){$('loginForm').classList.toggle('hidden',sign);$('signupForm').classList.toggle('hidden',!sign);$('showLogin').classList.toggle('primary',!sign);$('showSignup').classList.toggle('primary',sign);msg('')}
 $('showLogin').onclick=()=>authMode(false);$('showSignup').onclick=()=>authMode(true);$('languageSelect').onchange=e=>applyLanguage(e.target.value);
 async function session(){const {data}=await sb.auth.getSession();user=data.session?.user||null;render();applyLanguage(language)}
-function render(){$('auth').classList.toggle('hidden',!!user);$('app').classList.toggle('hidden',!user);$('logout').classList.toggle('hidden',!user);if(user){$('welcome').textContent='Logged in: '+(user.email||user.user_metadata?.full_name||'Google user');history()}}
+function render(){$('auth').classList.toggle('hidden',!!user);$('app').classList.toggle('hidden',!user);$('logout').classList.toggle('hidden',!user);if(user){$('welcome').textContent='Logged in: '+(user.email||user.user_metadata?.full_name||'Google user');history();loadWallet()}}
 $('googleLogin').onclick=async()=>{msg('Ana buɗe Google login...');const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.origin}});if(error)msg(error.message)};
 $('loginForm').onsubmit=async e=>{e.preventDefault();msg('Ana shiga...');const {data,error}=await sb.auth.signInWithPassword({email:$('loginEmail').value,password:$('loginPass').value});if(error)msg(error.message);else{user=data.user;render()}};
 $('signupForm').onsubmit=async e=>{e.preventDefault();msg('Ana ƙirƙirar account...');const name=$('fullName').value;const {data,error}=await sb.auth.signUp({email:$('signupEmail').value,password:$('signupPass').value,options:{data:{full_name:name}}});if(error)msg(error.message);else if(data.session){user=data.user;await sb.from('profiles').upsert({id:user.id,full_name:name});render()}else msg('An ƙirƙiri account. Duba email domin tabbatarwa kafin login.')};
 $('forgot').onclick=async()=>{const email=$('loginEmail').value;if(!email)return msg('Shigar da email ɗinka tukuna.');const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin});msg(error?error.message:'An aika hanyar canza password idan email ɗin yana nan.')};
 $('logout').onclick=async()=>{await sb.auth.signOut();user=null;render()};
+async function loadWallet(){
+ if(!user)return;
+ $('walletMessage').textContent='Ana loda wallet...';
+ try{
+  const {data,error}=await sb.functions.invoke('football-data',{body:{action:'wallet'}});
+  if(error)throw error;if(data?.error)throw new Error(data.error);
+  $('creditBalance').textContent=Number(data.balance||0).toLocaleString();
+  const rows=data.transactions||[];
+  $('creditHistory').textContent=rows.length?'Recent credit activity:\\n'+rows.map(x=>new Date(x.created_at).toLocaleString()+' — '+(x.amount>0?'+':'')+x.amount+' credits ('+x.kind+')').join('\\n'):'Babu tarihin wallet tukuna.';
+  $('walletMessage').textContent='Wallet ɗinka yana aiki.';
+ }catch(e){$('walletMessage').textContent='Ba a iya loda wallet ba: '+(e.message||'Kuskure')};
+}
+$('refreshWallet').onclick=loadWallet;
+$('buyCredits').onclick=()=>alert('Za mu kunna sayen credits ta atomatik bayan an zaɓi kuma an haɗa payment gateway. A halin yanzu babu hanyar biyan kuɗi da aka haɗa.');
+
 let latestShareReport='';
 async function copyText(text){try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text);alert('An kwafe rahoton. Ka manna shi a WhatsApp.');return}const area=document.createElement('textarea');area.value=text;area.style.position='fixed';area.style.opacity='0';document.body.appendChild(area);area.select();const ok=document.execCommand('copy');area.remove();alert(ok?'An kwafe rahoton.':'Ba a iya kwafa ba.')}catch(e){alert('Ba a iya kwafa ba.')}}
 async function shareText(text){
@@ -368,15 +391,16 @@ function renderAnalysis(home,away,competition,r,details,injuries,fixture){
 }
 $('analyzeSelected').onclick=async()=>{
  const f=fixtures.find(x=>String(x.fixture?.id)===$('fixtureSelect').value);if(!f)return;
- $('analyzeSelected').disabled=true;$('result').textContent=tr('analyzing');
+ if(Number($('creditBalance').textContent.replaceAll(',',''))<50){$('walletMessage').textContent='Ba ka da isassun credits. Sayi credits domin ci gaba.';return;}$('analyzeSelected').disabled=true;$('result').textContent=tr('analyzing');
  try{
   const {data,error}=await sb.functions.invoke('football-data',{body:{action:'analysis',fixture:f.fixture.id}});
   if(error)throw error;if(data?.error)throw new Error(data.error);
+  await loadWallet();
   const p=data.prediction||{},pr=p.predictions||{},pctg=pr.percent||{};
   const result={home:pct(pctg.home),draw:pct(pctg.draw),away:pct(pctg.away),winner:pr.winner?.name||'Ba a iya tantancewa',advice:pr.advice||'Babu shawara daga mai samar da bayanai',goals:pr.goals||{},comparison:p.comparison||{},source:'API-Football'};
   const comp=f.league?.name||'';
   renderAnalysis(f.teams.home.name,f.teams.away.name,comp,result,data.fixtureDetails,data.injuries,f);
-  await save(f.teams.home.name,f.teams.away.name,comp,{fixture:f},result,'automatic');const savedNote=document.createElement('p');savedNote.className='muted';savedNote.textContent=tr('saved');$('result').appendChild(savedNote);history();
+  await save(f.teams.home.name,f.teams.away.name,comp,{fixture:f},result,'automatic');const savedNote=document.createElement('p');savedNote.className='muted';savedNote.textContent=tr('saved')+' An cire 50 credits (idan wannan ne karon farko da ka yi nazarin wannan wasa).';$('result').appendChild(savedNote);history();
  }catch(e){$('result').textContent='Ba a kammala nazari ba: '+(e.message||'Kuskuren sabis.');}
  finally{$('analyzeSelected').disabled=false}
 };
