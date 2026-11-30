@@ -59,6 +59,15 @@ button:active{transform:scale(.98)}
 @media(max-width:520px){.wrap{padding:11px}.top{gap:8px}.logo{font-size:13px;padding:10px 12px}.hero-banner{min-height:225px;padding:17px;background-position:56% center}.hero-banner p{max-width:245px}.hero-ball{opacity:.62;right:8px;bottom:2px}.card{border-radius:16px}.sport-roadmap{gap:7px}.sport-chip{font-size:11px;padding:8px 10px}}
 @media(prefers-reduced-motion:no-preference){.hero-ball{animation:ballFloat 5s ease-in-out infinite}@keyframes ballFloat{0%,100%{transform:translateY(0) rotate(-17deg)}50%{transform:translateY(-8px) rotate(-9deg)}}}
 
+ 
+.match-identity{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;padding:18px;background:linear-gradient(145deg,rgba(5,18,38,.96),rgba(12,28,50,.94));border:1px solid rgba(235,190,91,.6);border-radius:16px}
+.identity-team{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;min-width:0}
+.identity-team img{width:62px;height:62px;object-fit:contain;filter:drop-shadow(0 4px 8px #0008)}
+.identity-team b{font-size:clamp(13px,3vw,18px);line-height:1.35;overflow-wrap:anywhere;color:#fff}
+.identity-team span{font-size:10px;font-weight:900;letter-spacing:1.5px;color:#f2cd70}
+.identity-vs{font-weight:1000;font-size:18px;color:#f2cd70}
+.metric-explain{font-size:12px;line-height:1.55;color:#b7c6d9;margin:12px 0 0;padding-top:10px;border-top:1px dashed rgba(155,177,208,.28)}
+@media(max-width:420px){.match-identity{gap:6px;padding:13px}.identity-team img{width:48px;height:48px}.identity-vs{font-size:14px}}
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="logo">KING MK <span class="gold">SPORTY ANALYZER</span></div><div class="tabs"><button id="logout" class="hidden">Logout</button></div></header>
@@ -203,9 +212,31 @@ function renderExtraData(details, injuries, home, away){
  }else addAnalysisCard('Rauni ko dakatarwa',[['Bayanai','Ba a samu rahoton rauni/dakatarwa daga API ba. Wannan ba yana tabbatar da cewa babu masu rauni ba.']]);
 }
 
-function renderAnalysis(home,away,competition,r,details,injuries){
+function renderTeamIdentity(f,home,away){
+ const wrap=document.createElement('div');wrap.className='match-identity';
+ const teams=[{name:home,logo:f?.teams?.home?.logo,side:'GIDA'},{name:away,logo:f?.teams?.away?.logo,side:'BAƘO'}];
+ teams.forEach(team=>{
+  const item=document.createElement('div');item.className='identity-team';
+  if(team.logo){const img=document.createElement('img');img.src=team.logo;img.alt='Tambarin '+team.name;img.loading='lazy';img.onerror=()=>img.remove();item.appendChild(img)}
+  const name=document.createElement('b');name.textContent=team.name;item.appendChild(name);
+  const side=document.createElement('span');side.textContent=team.side;item.appendChild(side);wrap.appendChild(item);
+ });
+ const vs=document.createElement('span');vs.className='identity-vs';vs.textContent='VS';wrap.appendChild(vs);
+ return wrap;
+}
+const metricHelp={
+ 'Form — wasannin baya':'Yadda ƙungiyar ta yi a wasanninta na baya-bayan nan.',
+ 'Attack — kai hari':'Ƙarfin ƙungiyar wajen kai hari da ƙirƙirar damar zura ƙwallo.',
+ 'Defense — tsaro':'Yadda ƙungiyar ke hana abokiyar hamayya zura ƙwallo.',
+ 'Goalkeeper — mai tsaron gida':'Ƙarfin mai tsaron raga wajen kare ƙwallaye.',
+ 'Head to Head — tarihin fafatawa':'Sakamakon wasannin baya da ƙungiyoyin suka buga da juna.',
+ 'Poisson — ƙididdigar ƙwallaye':'Hanyar lissafi da ake amfani da ita wajen kimanta yiwuwar ƙwallaye.',
+ 'Goals — ƙwallaye':'Bayanan ƙwallaye da aka samu daga mai samar da bayanai.',
+ 'Jimillar ƙarfin ƙungiya':'Taƙaitaccen kwatancen ƙarfinsu bisa bayanan da aka samu.'
+};
+function renderAnalysis(home,away,competition,r,details,injuries,fixture){
  $('result').replaceChildren();
- const heading=document.createElement('h2');heading.className='gold';heading.textContent=home+' vs '+away;$('result').appendChild(heading);
+ $('result').appendChild(renderTeamIdentity(fixture,home,away));
  const league=document.createElement('p');league.className='muted';league.textContent='Gasa: '+(competition||'Ba a sani ba');$('result').appendChild(league);
  addAnalysisCard('Hasashen sakamako (1X2)',[['Nasarar gida',r.home==null?'—':r.home+'%'],[' kunnen doki (Draw)',r.draw==null?'—':r.draw+'%'],['Nasarar baƙo',r.away==null?'—':r.away+'%'],['Ƙungiyar da aka fi hasashe',r.winner]]);
  addAnalysisCard('Matsayin ƙwallaye da API ta bayar',[['Gida — '+home,metricValue(r.goals.home)],['Baƙo — '+away,metricValue(r.goals.away)]]);
@@ -222,7 +253,9 @@ function renderAnalysis(home,away,competition,r,details,injuries){
    if(Object.prototype.hasOwnProperty.call(value,'away'))rows.push([away,metricValue(value.away)]);
    Object.entries(value).filter(([k])=>k!=='home'&&k!=='away').forEach(([k,v])=>rows.push([k,metricValue(v)]));
    addAnalysisCard(title,rows.length?rows:[['Bayanai',metricValue(value)]]);
+   if(help){const card=$('result').lastElementChild;const desc=document.createElement('p');desc.className='metric-explain';desc.textContent=help;card.appendChild(desc);}
   }else addAnalysisCard(title,[['Sakamako',metricValue(value)]]);
+   if(help){const card=$('result').lastElementChild;const desc=document.createElement('p');desc.className='metric-explain';desc.textContent=help;card.appendChild(desc);}
  });
  renderExtraData(details,injuries,home,away);
  const note=document.createElement('p');note.className='muted';note.textContent='An samo wannan nazari daga API-Football. Wasu bayanai na iya rashin samuwa ga wasu gasa ko kafin lokacin wasa. Hasashe ne, ba tabbacin sakamako ba.';$('result').appendChild(note);
@@ -236,7 +269,7 @@ $('analyzeSelected').onclick=async()=>{
   const p=data.prediction||{},pr=p.predictions||{},pctg=pr.percent||{};
   const result={home:pct(pctg.home),draw:pct(pctg.draw),away:pct(pctg.away),winner:pr.winner?.name||'Ba a iya tantancewa',advice:pr.advice||'Babu shawara daga mai samar da bayanai',goals:pr.goals||{},comparison:p.comparison||{},source:'API-Football'};
   const comp=f.league?.name||'';
-  renderAnalysis(f.teams.home.name,f.teams.away.name,comp,result,data.fixtureDetails,data.injuries);
+  renderAnalysis(f.teams.home.name,f.teams.away.name,comp,result,data.fixtureDetails,data.injuries,f);
   await save(f.teams.home.name,f.teams.away.name,comp,{fixture:f},result,'automatic');const savedNote=document.createElement('p');savedNote.className='muted';savedNote.textContent='An adana nazarin cikin tarihin account ɗinka.';$('result').appendChild(savedNote);history();
  }catch(e){$('result').textContent='Ba a kammala nazari ba: '+(e.message||'Kuskuren sabis.');}
  finally{$('analyzeSelected').disabled=false}
