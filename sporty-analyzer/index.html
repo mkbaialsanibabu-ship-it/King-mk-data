@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#09111f"><title>KING MK SPORTY ANALYZER</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#09111f;color:#f5f6fa;font:15px system-ui,sans-serif}.wrap{max-width:900px;margin:auto;padding:18px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.logo{border:1px solid #b98b38;border-radius:12px;padding:10px 13px;color:#f2cd79;font-weight:900;letter-spacing:1px}.card{background:#121e30;border:1px solid #2c3e58;border-radius:16px;padding:18px;margin:15px 0}.gold{color:#e9bd62}h1{font-size:25px;margin:10px 0}h2{font-size:18px;margin:0 0 12px}.muted{color:#aab8ca;font-size:13px;line-height:1.5}.field{display:grid;gap:6px;margin:11px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}input,select,textarea{width:100%;padding:12px;border-radius:9px;border:1px solid #354861;background:#091321;color:white;font:inherit}button{border:1px solid #3b4c64;border-radius:10px;padding:11px 15px;background:#1c2b42;color:white;font-weight:700;cursor:pointer}.primary{background:linear-gradient(130deg,#f2d582,#bd8730);color:#1c170d;border:0}.google{width:100%;margin-top:12px;background:#fff;color:#202124;border:1px solid #ddd}.hidden{display:none!important}.tabs{display:flex;gap:8px;flex-wrap:wrap}.alert{padding:12px;border-radius:10px;background:#302516;color:#f4d99c;border:1px solid #735b2e;margin:12px 0}.result{font-size:14px;line-height:1.8;white-space:pre-wrap}.pill{display:inline-block;border:1px solid #52637c;border-radius:99px;padding:4px 9px;margin:3px;font-size:12px}.fixture-row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:12px;border:1px solid #354861;border-radius:10px;margin:8px 0}.status{padding:10px;border-radius:9px;background:#0b1727;color:#b9c9dd;margin:10px 0}.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:12px 0}.stat{background:#0b1727;border:1px solid #354861;border-radius:10px;padding:12px;text-align:center}.stat b{display:block;font-size:22px;color:#f2cd79}
+*{box-sizing:border-box}body{margin:0;background:#09111f;color:#f5f6fa;font:15px system-ui,sans-serif}.wrap{max-width:900px;margin:auto;padding:18px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.logo{border:1px solid #b98b38;border-radius:12px;padding:10px 13px;color:#f2cd79;font-weight:900;letter-spacing:1px}.card{background:#121e30;border:1px solid #2c3e58;border-radius:16px;padding:18px;margin:15px 0}.gold{color:#e9bd62}h1{font-size:25px;margin:10px 0}h2{font-size:18px;margin:0 0 12px}.muted{color:#aab8ca;font-size:13px;line-height:1.5}.field{display:grid;gap:6px;margin:11px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}input,select,textarea{width:100%;padding:12px;border-radius:9px;border:1px solid #354861;background:#091321;color:white;font:inherit}button{border:1px solid #3b4c64;border-radius:10px;padding:11px 15px;background:#1c2b42;color:white;font-weight:700;cursor:pointer}.primary{background:linear-gradient(130deg,#f2d582,#bd8730);color:#1c170d;border:0}.google{width:100%;margin-top:12px;background:#fff;color:#202124;border:1px solid #ddd}.hidden{display:none!important}.tabs{display:flex;gap:8px;flex-wrap:wrap}.alert{padding:12px;border-radius:10px;background:#302516;color:#f4d99c;border:1px solid #735b2e;margin:12px 0}.result{font-size:14px;line-height:1.8;white-space:pre-wrap}.pill{display:inline-block;border:1px solid #52637c;border-radius:99px;padding:4px 9px;margin:3px;font-size:12px}.fixture-row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:12px;border:1px solid #354861;border-radius:10px;margin:8px 0}.status{padding:10px;border-radius:9px;background:#0b1727;color:#b9c9dd;margin:10px 0}.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:12px 0}.stat{background:#0b1727;border:1px solid #354861;border-radius:10px;padding:12px;text-align:center}.stat b{display:block;font-size:22px;color:#f2cd79}.analysis-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:14px 0}.analysis-card{background:#0b1727;border:1px solid #354861;border-radius:12px;padding:14px;min-width:0}.analysis-card h3{font-size:15px;color:#f2cd79;margin:0 0 10px}.metric-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:9px 0;border-top:1px solid #263951}.metric-row span{color:#b9c9dd}.metric-row b{text-align:right;overflow-wrap:anywhere;color:#fff}
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="logo">KING MK <span class="gold">SPORTY ANALYZER</span></div><div class="tabs"><button id="logout" class="hidden">Logout</button></div></header>
@@ -31,7 +31,7 @@
 <div class="field"><label>Select match / Zaɓi wasa</label><select id="fixtureSelect" disabled><option value="">Da farko nemo wasanni</option></select></div>
 <div id="fixtureInfo" class="muted"></div>
 <button id="analyzeSelected" class="primary" disabled>Analyze selected match / Yi nazari</button>
-<div id="result" class="result"></div>
+<div id="result" class="analysis-grid"></div>
 </div>
 <div class="card"><h2>Saved analysis history</h2><button id="refresh">Refresh history</button><div id="history" class="result muted"></div></div>
 <p class="muted">Bayanan wasanni da nazari suna fitowa daga API-Football. Samuwar fixtures, statistics, injuries da lineups na iya bambanta bisa gasar. Hasashe ba tabbaci ba ne.</p>
@@ -75,6 +75,35 @@ $('fixtureSelect').onchange=()=>{
  const f=fixtures.find(x=>String(x.fixture?.id)===$('fixtureSelect').value);
  $('analyzeSelected').disabled=!f;if(f)showFixture(f);else $('fixtureInfo').textContent='';
 };
+
+function addAnalysisCard(title, rows){
+ const card=document.createElement('div');card.className='analysis-card';
+ const heading=document.createElement('h3');heading.textContent=title;card.appendChild(heading);
+ rows.forEach(([label,value])=>{const row=document.createElement('div');row.className='metric-row';const name=document.createElement('span');name.textContent=label;const val=document.createElement('b');val.textContent=value;row.append(name,val);card.appendChild(row)});
+ $('result').appendChild(card);
+}
+function metricValue(v){if(v===null||v===undefined||v==='')return 'Ba a samu ba';return typeof v==='object'?JSON.stringify(v):String(v)}
+function renderAnalysis(home,away,competition,r){
+ $('result').replaceChildren();
+ const heading=document.createElement('h2');heading.className='gold';heading.textContent=home+' vs '+away;$('result').appendChild(heading);
+ const league=document.createElement('p');league.className='muted';league.textContent='Gasa: '+(competition||'Ba a sani ba');$('result').appendChild(league);
+ addAnalysisCard('Hasashen sakamako (1X2)',[['Nasarar gida',r.home==null?'—':r.home+'%'],[' kunnen doki (Draw)',r.draw==null?'—':r.draw+'%'],['Nasarar baƙo',r.away==null?'—':r.away+'%'],['Ƙungiyar da aka fi hasashe',r.winner]]);
+ addAnalysisCard('Hasashen ƙwallaye',[['Gida — '+home,metricValue(r.goals.home)],['Baƙo — '+away,metricValue(r.goals.away)]]);
+ addAnalysisCard('Shawarar API',[['Shawara',r.advice]]);
+ const labels={form:'Form — wasannin baya',att:'Attack — kai hari',def:'Defense — tsaro',goalkeeper:'Goalkeeper — mai tsaron gida',h2h:'Head to Head — tarihin fafatawa',poisson_distribution:'Poisson — ƙididdigar ƙwallaye',goals:'Goals — ƙwallaye',total:'Jimillar ƙarfin ƙungiya'};
+ const comparison=r.comparison||{};
+ Object.entries(comparison).forEach(([key,value])=>{
+  const title=labels[key]||key.replaceAll('_',' ').replace(/\b\w/g,x=>x.toUpperCase());
+  if(value&&typeof value==='object'&&!Array.isArray(value)){
+   const rows=[];
+   if(Object.prototype.hasOwnProperty.call(value,'home'))rows.push([home,metricValue(value.home)]);
+   if(Object.prototype.hasOwnProperty.call(value,'away'))rows.push([away,metricValue(value.away)]);
+   Object.entries(value).filter(([k])=>k!=='home'&&k!=='away').forEach(([k,v])=>rows.push([k,metricValue(v)]));
+   addAnalysisCard(title,rows.length?rows:[['Bayanai',metricValue(value)]]);
+  }else addAnalysisCard(title,[['Sakamako',metricValue(value)]]);
+ });
+ const note=document.createElement('p');note.className='muted';note.textContent='An samo wannan nazari daga API-Football. Hasashe ne, ba tabbacin sakamako ba.';$('result').appendChild(note);
+}
 $('analyzeSelected').onclick=async()=>{
  const f=fixtures.find(x=>String(x.fixture?.id)===$('fixtureSelect').value);if(!f)return;
  $('analyzeSelected').disabled=true;$('result').textContent='Ana tattara bayanai da nazarin ƙungiyoyin...';
@@ -84,9 +113,7 @@ $('analyzeSelected').onclick=async()=>{
   const p=data.prediction||{},pr=p.predictions||{},pctg=pr.percent||{};
   const result={home:pct(pctg.home),draw:pct(pctg.draw),away:pct(pctg.away),winner:pr.winner?.name||'Ba a iya tantancewa',advice:pr.advice||'Babu shawara daga mai samar da bayanai',goals:pr.goals||{},comparison:p.comparison||{},source:'API-Football'};
   const comp=f.league?.name||'';
-  const lines=[(f.teams.home.name+' vs '+f.teams.away.name),('Gasa: '+comp),('Ƙungiyar da aka fi hasashe: '+result.winner),('Hasashen 1X2: Gida '+(result.home??'—')+'% | Draw '+(result.draw??'—')+'% | Baƙo '+(result.away??'—')+'%'),('Hasashen ƙwallaye: Gida '+(result.goals.home||'—')+' | Baƙo '+(result.goals.away||'—')),('Shawarar API: '+result.advice)];
-  if(result.comparison&&Object.keys(result.comparison).length)lines.push('Kwatancen ƙungiyoyi: '+Object.entries(result.comparison).map(([k,v])=>k+': '+JSON.stringify(v)).join(' | '));
-  $('result').textContent=lines.join('\n')+'\n\nAn samo wannan nazari daga API-Football. Hasashe ne, ba tabbacin sakamako ba.';
+  renderAnalysis(f.teams.home.name,f.teams.away.name,comp,result);
   await save(f.teams.home.name,f.teams.away.name,comp,{fixture:f},result,'automatic');$('result').textContent+='\nAn adana nazarin cikin tarihin account ɗinka.';history();
  }catch(e){$('result').textContent='Ba a kammala nazari ba: '+(e.message||'Kuskuren sabis.');}
  finally{$('analyzeSelected').disabled=false}
