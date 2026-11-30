@@ -68,7 +68,36 @@ button:active{transform:scale(.98)}
 .identity-vs{font-weight:1000;font-size:18px;color:#f2cd70}
 .metric-explain{font-size:12px;line-height:1.55;color:#b7c6d9;margin:12px 0 0;padding-top:10px;border-top:1px dashed rgba(155,177,208,.28)}
 @media(max-width:420px){.match-identity{gap:6px;padding:13px}.identity-team img{width:48px;height:48px}.identity-vs{font-size:14px}}
-.intel-center{grid-column:1/-1;border:1px solid rgba(240,196,91,.78);background:linear-gradient(145deg,rgba(7,23,45,.97),rgba(10,14,29,.97));position:relative}.intel-center:before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:linear-gradient(#ffe49a,#b47a28)}.intel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.intel-score{font-size:30px;font-weight:950;color:#f5d27b}.intel-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px;margin:14px 0}.intel-item{background:rgba(2,10,24,.75);border:1px solid rgba(137,162,196,.3);border-radius:11px;padding:12px}.intel-item b{display:block;color:#f4d27c;font-size:18px;margin-bottom:4px}.intel-item span{font-size:12px;color:#c4d0e0;line-height:1.45}.intel-list{margin:8px 0 0;padding-left:20px;color:#dce5f1;font-size:13px;line-height:1.7}.intel-tag{display:inline-block;border:1px solid #98743b;border-radius:99px;padding:5px 9px;color:#ffdf97;font-size:11px;font-weight:800}.growth-actions{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0}.growth-actions button{flex:1 1 145px}.share-card{border:1px solid rgba(238,194,93,.65);background:linear-gradient(145deg,rgba(7,20,40,.96),rgba(4,12,27,.96));border-radius:15px;padding:15px;margin:12px 0}.share-card h3{color:#f4d27c;margin:0 0 7px}.share-card p{color:#c7d4e5;font-size:13px;line-height:1.55;margin:0}</style></head>
+.intel-center{grid-column:1/-1;border:1px solid rgba(240,196,91,.78);background:linear-gradient(145deg,rgba(7,23,45,.97),rgba(10,14,29,.97));position:relative}.intel-center:before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:linear-gradient(#ffe49a,#b47a28)}.intel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.intel-score{font-size:30px;font-weight:950;color:#f5d27b}.intel-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px;margin:14px 0}.intel-item{background:rgba(2,10,24,.75);border:1px solid rgba(137,162,196,.3);border-radius:11px;padding:12px}.intel-item b{display:block;color:#f4d27c;font-size:18px;margin-bottom:4px}.intel-item span{font-size:12px;color:#c4d0e0;line-height:1.45}.intel-list{margin:8px 0 0;padding-left:20px;color:#dce5f1;font-size:13px;line-height:1.7}.intel-tag{display:inline-block;border:1px solid #98743b;border-radius:99px;padding:5px 9px;color:#ffdf97;font-size:11px;font-weight:800}.growth-actions{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0}.growth-actions button{flex:1 1 145px}.share-card{border:1px solid rgba(238,194,93,.65);background:linear-gradient(145deg,rgba(7,20,40,.96),rgba(4,12,27,.96));border-radius:15px;padding:15px;margin:12px 0}.share-card h3{color:#f4d27c;margin:0 0 7px}.share-card p{color:#c7d4e5;font-size:13px;line-height:1.55;margin:0}/* 2D LIVE MATCH TV */
+.live-tv-shell{grid-column:1/-1;border:1px solid rgba(239,196,91,.72);background:linear-gradient(145deg,rgba(4,17,34,.98),rgba(5,11,25,.98));border-radius:16px;padding:14px;margin-top:14px;overflow:hidden}
+.live-tv-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.live-tv-badge{display:inline-flex;align-items:center;gap:7px;color:#ffb2a9;font-size:11px;font-weight:900;letter-spacing:1px}
+.live-tv-dot{width:8px;height:8px;border-radius:50%;background:#ff5148;box-shadow:0 0 12px #ff5148;animation:livePulse 1.2s infinite}
+@keyframes livePulse{50%{opacity:.3;transform:scale(.8)}}
+.live-tv-score{font-size:clamp(17px,4vw,25px);font-weight:950;color:#ffe39b;text-align:center}
+.live-tv-score small{font-size:11px;color:#b9c9dd;display:block;font-weight:600}
+.live-pitch{position:relative;width:100%;aspect-ratio:16/9;min-height:220px;max-height:480px;border:2px solid rgba(235,245,232,.82);border-radius:9px;overflow:hidden;background:repeating-linear-gradient(90deg,#17613d 0%,#17613d 12.5%,#1b7045 12.5%,#1b7045 25%);box-shadow:inset 0 0 35px #001b0d}
+.live-pitch:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 49.7%,#d8efdb 49.7%,#d8efdb 50.3%,transparent 50.3%);pointer-events:none}
+.pitch-circle{position:absolute;width:20%;aspect-ratio:1;border:1.5px solid #d8efdb;border-radius:50%;left:40%;top:50%;transform:translateY(-50%)}
+.pitch-box{position:absolute;top:25%;height:50%;width:13%;border:1.5px solid #d8efdb}
+.pitch-box.left{left:0;border-left:0}.pitch-box.right{right:0;border-right:0}
+.pitch-six{position:absolute;top:38%;height:24%;width:5%;border:1.5px solid #d8efdb}
+.pitch-six.left{left:0;border-left:0}.pitch-six.right{right:0;border-right:0}
+.pitch-spot{position:absolute;width:5px;height:5px;border-radius:50%;background:#e8f2df;top:50%;transform:translateY(-50%)}
+.pitch-spot.left{left:9%}.pitch-spot.right{right:9%}
+.pitch-player{position:absolute;z-index:2;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px;max-width:18%;text-align:center}
+.pitch-shirt{width:clamp(17px,3vw,25px);height:clamp(17px,3vw,25px);border:2px solid #fff;border-radius:50%;display:grid;place-items:center;font-size:9px;font-weight:900;color:#08111d;box-shadow:0 2px 7px #001}
+.pitch-player.home .pitch-shirt{background:#f4d36f}.pitch-player.away .pitch-shirt{background:#f0f4ff}
+.pitch-player span{font-size:clamp(7px,1.35vw,10px);line-height:1.05;color:#fff;background:#071521d9;padding:2px 3px;border-radius:3px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pitch-ball{position:absolute;z-index:4;left:50%;top:50%;font-size:clamp(17px,3vw,25px);filter:drop-shadow(0 2px 3px #000);transform:translate(-50%,-50%);transition:left 1.2s ease,top 1.2s ease}
+.pitch-ball.moving{animation:ballBob .7s ease-in-out infinite alternate}
+@keyframes ballBob{to{margin-top:-7px}}
+.live-tv-legend{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:10px;color:#dce8d9;margin-top:7px}
+.live-tv-event{display:grid;grid-template-columns:48px 1fr;gap:8px;padding:8px 0;border-top:1px solid #ffffff20;font-size:12px}
+.live-tv-event time{color:#f4d27c;font-weight:900}.live-tv-event b{color:#fff}.live-tv-event p{margin:2px 0 0;color:#b9c9dd}
+.live-tv-empty{padding:16px;text-align:center;color:#d1dfd2;font-size:12px}
+@media(max-width:440px){.live-tv-shell{padding:10px}.live-pitch{min-height:190px}.pitch-player span{max-width:48px}.live-tv-score{font-size:17px}}
+</style></head>
 <body><main class="wrap">
 <header class="top"><div class="logo">KING MK <span class="gold">SPORTY ANALYZER</span></div><div class="tabs"><label for="languageSelect">Language / Harshe</label><select id="languageSelect" style="width:auto;min-width:125px;padding:8px"><option value="ha">🇳🇬 Hausa</option><option value="en">🇬🇧 English</option><option value="ar">🇸🇦 العربية</option><option value="fr">🇫🇷 Français</option><option value="es">🇪🇸 Español</option></select><button id="logout" class="hidden">Logout</button></div></header>
 <div id="auth" class="card" style="max-width:470px;margin:7vh auto">
@@ -105,7 +134,7 @@ button:active{transform:scale(.98)}
 <button id="analyzeSelected" class="primary" disabled>Analyze selected match / Yi nazari</button>
 <button id="previewSelected" type="button" disabled>🆓 Free Match Preview / Dubawa kyauta</button>
 <div id="freePreview" class="analysis-grid" aria-live="polite"></div>
-<button id="liveRadarButton" type="button" disabled>📡 LIVE MATCH TURNING POINT RADAR</button><div id="liveRadarPanel" class="analysis-grid" aria-live="polite"></div>
+<button id="liveRadarButton" type="button" disabled>📡 LIVE MATCH TURNING POINT RADAR</button><div id="liveRadarPanel" class="analysis-grid" aria-live="polite"></div><section class="live-tv-shell" id="liveTvSection"><div class="live-tv-head"><div><div class="live-tv-badge"><i class="live-tv-dot"></i> LIVE MATCH TV · 2D</div><h3 style="margin:5px 0;color:#f4d27c">⚽ Filin wasa kai tsaye</h3></div><button id="liveTvRefresh" type="button" disabled>↻ Sabunta yanzu</button></div><div id="liveTvScore" class="live-tv-score">— <small>Zaɓi wasa mai gudana domin buɗe filin</small></div><div id="liveTvPitch" class="live-pitch"><div class="pitch-circle"></div><div class="pitch-box left"></div><div class="pitch-box right"></div><div class="pitch-six left"></div><div class="pitch-six right"></div><div class="pitch-spot left"></div><div class="pitch-spot right"></div><div id="liveTvPlayers"></div><div id="liveTvBall" class="pitch-ball">⚽</div></div><div class="live-tv-legend"><span>🟡 Gida</span><span>⚪ Baƙo</span><span>⚽ Motsin alama bisa event — ba GPS tracking ba</span></div><div id="liveTvInfo" class="muted" style="margin-top:9px">Zaɓi wasa mai gudana, sannan danna LIVE MATCH TURNING POINT RADAR.</div><div id="liveTvEvents" style="margin-top:12px"></div></section>
 <div id="result" class="analysis-grid"></div>
 <div class="card" id="aiDoctorSection"><h2>🩺 AI MATCH DOCTOR — Wurin musamman</h2><p class="muted">Bayan cikakken nazarin wasa, rahoton AI Match Doctor zai bayyana a nan.</p><div id="aiDoctorPanel" class="analysis-grid"><div class="status">Zaɓi wasa ka yi Analyze domin ganin bayanin likitan wasa.</div></div></div>
 </div>
@@ -228,8 +257,10 @@ $('loadFixtures').onclick=async()=>{
  finally{$('loadFixtures').disabled=false}
 };
 $('fixtureSelect').onchange=()=>{
- const f=fixtures.find(x=>String(x.fixture?.id)===$('fixtureSelect').value);
- $('analyzeSelected').disabled=!f;$('previewSelected').disabled=!f;$('liveRadarButton').disabled=!f;if(f){$('freePreview').replaceChildren();$('liveRadarPanel').replaceChildren();showFixture(f)}else{$('fixtureInfo').textContent='';$('freePreview').replaceChildren();$('liveRadarPanel').replaceChildren()}
+ stopLiveTvPolling();const f=fixtures.find(x=>String(x.fixture?.id)===$('fixtureSelect').value);
+ $('analyzeSelected').disabled=!f;$('previewSelected').disabled=!f;$('liveRadarButton').disabled=!f;$('liveTvRefresh').disabled=!f;
+ if(f){$('freePreview').replaceChildren();$('liveRadarPanel').replaceChildren();$('liveTvEvents').replaceChildren();$('liveTvPlayers').replaceChildren();$('liveTvScore').textContent=f.teams.home.name+' vs '+f.teams.away.name;$('liveTvInfo').textContent=isFixtureLive(f)?'Wasan yana gudana. Danna LIVE MATCH TURNING POINT RADAR domin buɗe 2D Live TV.':'Wasan bai fara ko ya ƙare ba. Live TV zai buɗe idan yana gudana.';showFixture(f)}
+ else{$('fixtureInfo').textContent='';$('freePreview').replaceChildren();$('liveRadarPanel').replaceChildren();$('liveTvEvents').replaceChildren();$('liveTvPlayers').replaceChildren();$('liveTvScore').textContent='—';$('liveTvInfo').textContent='Zaɓi wasa mai gudana domin buɗe filin.'}
 };
 
 function addAnalysisCard(title, rows){
@@ -513,32 +544,57 @@ function renderAnalysis(home,away,competition,r,details,injuries,fixture){
  $('copyMatchReport').onclick=()=>copyText(latestShareReport);
  const note=document.createElement('p');note.className='muted';note.textContent=tr('extra');$('result').appendChild(note);
 }
+let liveTvTimer=null,liveTvFixture=null;
+function stopLiveTvPolling(){if(liveTvTimer){clearInterval(liveTvTimer);liveTvTimer=null}liveTvFixture=null}
+function isFixtureLive(f){return ['1H','HT','2H','ET','BT','P','SUSP','INT','LIVE'].includes(f?.fixture?.status?.short||'')}
+function drawLiveTv(f,data){
+ const home=f.teams?.home?.name||'Gida',away=f.teams?.away?.name||'Baƙo',score=f.goals||{};
+ $('liveTvScore').replaceChildren();const scoreText=document.createElement('span');scoreText.textContent=home+'  '+(score.home??'—')+' : '+(score.away??'—')+'  '+away;
+ const sub=document.createElement('small');sub.textContent='LIVE · '+(f.fixture?.status?.elapsed!=null?f.fixture.status.elapsed+"'":(f.fixture?.status?.long||'Ana gudana'));$('liveTvScore').append(scoreText,sub);
+ const players=$('liveTvPlayers');players.replaceChildren();const entries=data.lineups||[];
+ entries.slice(0,2).forEach((team,index)=>{const side=index===0?'home':'away';(team.startXI||[]).forEach(p=>{
+  let row=1,col=1;if(p.grid&&/^\\d+:\\d+$/.test(p.grid)){const parts=p.grid.split(':').map(Number);row=parts[0];col=parts[1]}
+  else{const group=String(p.pos||'').toUpperCase();row=group==='G'?1:group==='D'?2:group==='M'?3:4;const same=(team.startXI||[]).filter(x=>String(x.pos||'').toUpperCase()===group);col=same.findIndex(x=>x.id===p.id)+1}
+  const maxCol=Math.max(3,...(team.startXI||[]).map(x=>Number(String(x.grid||'').split(':')[1])||0));
+  const x=side==='home'?5+Math.min(4,row-1)*10:95-Math.min(4,row-1)*10;
+  let y=8+((Math.max(1,col)-1)/Math.max(1,maxCol-1))*84;
+  if(!p.grid){const same=(team.startXI||[]).filter(x=>String(x.pos||'').toUpperCase()===String(p.pos||'').toUpperCase());const idx=same.findIndex(x=>x.id===p.id);y=50+((idx-(same.length-1)/2)*Math.min(15,55/Math.max(1,same.length-1)))}
+  const marker=document.createElement('div');marker.className='pitch-player '+side;marker.style.left=x+'%';marker.style.top=y+'%';
+  const shirt=document.createElement('div');shirt.className='pitch-shirt';shirt.textContent=p.number??'•';const label=document.createElement('span');label.textContent=p.name||'Player';marker.append(shirt,label);players.appendChild(marker);
+ })});
+ const ball=$('liveTvBall');ball.classList.add('moving');const latest=(data.events||[]).slice(-1)[0];let bx=50,by=50;
+ if(latest){const ti=entries.findIndex(t=>t.team===latest.team);bx=ti===1?72:ti===0?28:50;const kind=(latest.type+' '+latest.detail).toLowerCase();
+  if(kind.includes('corner')){bx=ti===1?94:6;by=kind.includes('right')?88:12}
+  else if(kind.includes('goal')||kind.includes('penalty')){bx=ti===1?91:9;by=50}
+  else if(kind.includes('yellow')||kind.includes('red')){bx=50;by=20}
+  else if(kind.includes('substitution')){bx=50;by=82}
+  else if(kind.includes('shot')){bx=ti===1?84:16;by=50}
+  else by=32+(Math.abs((latest.elapsed||0)*7)%36);
+ }
+ ball.style.left=bx+'%';ball.style.top=by+'%';
+ $('liveTvInfo').textContent=(entries.length?'An samu jerin ’yan wasa: ana nuna tsarin farawa/formation. ':'Ba a samu lineups ba tukuna. ')+(latest?'Alamar ƙwallo tana nuna yankin event na ƙarshe ('+latest.type+' / '+latest.detail+'). ':'Ba a samu event na ƙarshe ba. ')+'Wannan ba ainihin matsayin ƙwallo ko ’yan wasa kai tsaye ba.';
+ const events=$('liveTvEvents');events.replaceChildren();const heading=document.createElement('h3');heading.textContent='⏱️ LIVE COMMENTARY & EVENTS';heading.style.color='#f4d27c';events.appendChild(heading);
+ const list=(data.events||[]).slice().reverse();if(list.length){list.forEach(e=>{const row=document.createElement('div');row.className='live-tv-event';const time=document.createElement('time');time.textContent=e.elapsed==null?'—':e.elapsed+"'";const body=document.createElement('div');const title=document.createElement('b');title.textContent=[e.type,e.detail].filter(Boolean).join(' · ')||'Match event';const desc=document.createElement('p');desc.textContent=[e.player,e.team,e.assist?'Assist: '+e.assist:''].filter(Boolean).join(' — ');body.append(title,desc);row.append(time,body);events.appendChild(row)})}
+ else{const empty=document.createElement('div');empty.className='live-tv-empty';empty.textContent='Ba a samu events daga mai samar da bayanai ba tukuna.';events.appendChild(empty)}
+ const radar=$('liveRadarPanel');radar.replaceChildren();const card=document.createElement('section');card.className='analysis-card intel-center';const h=document.createElement('h3');h.textContent='📡 LIVE MATCH TURNING POINT RADAR';card.appendChild(h);
+ const note=document.createElement('p');note.className='muted';note.textContent='Live data daga API-Football. Pressure indicator lissafi ne daga shots, shots on target da corners; ba official momentum metric ba.';card.appendChild(note);
+ const grid=document.createElement('div');grid.className='intel-grid';(data.teams||[]).forEach(t=>{const box=document.createElement('div');box.className='intel-item';const b=document.createElement('b');b.textContent=t.team;const s=document.createElement('span');s.textContent='Shots: '+(t.shots??'—')+' · On target: '+(t.onTarget??'—')+' · Corners: '+(t.corners??'—')+' · Possession: '+(t.possession??'—');box.append(b,s);grid.appendChild(box)});
+ if(data.pressure){const p=document.createElement('div');p.className='status';p.textContent='Attack pressure indicator: '+data.pressure.home+' vs '+data.pressure.away+' — '+(data.pressure.leader==='Even'?'Daidaito':data.pressure.leader+' ne ke gaba')+'.';card.appendChild(p)}card.appendChild(grid);radar.appendChild(card);
+}
+async function loadLiveTv(f,silent=false){
+ if(!f||!isFixtureLive(f)){stopLiveTvPolling();$('liveTvInfo').textContent='Wannan wasa ba ya gudana kai tsaye yanzu. Za a kunna Live TV idan an fara wasa.';return}
+ if(!silent){$('liveTvInfo').textContent='Ana ɗauko lineups, live events da statistics...';$('liveTvRefresh').disabled=true}
+ try{const {data,error}=await sb.functions.invoke('football-data',{body:{action:'live-radar',fixture:f.fixture.id}});if(error)throw error;if(data?.error)throw new Error(data.error);drawLiveTv(f,data);if(!silent)$('liveTvInfo').textContent+=' Ana sabuntawa kai tsaye kusan kowane daƙiƙa 90.'}
+ catch(e){if(!silent)$('liveTvInfo').textContent='Ba a iya loda Live TV ba: '+(e.message||'Kuskuren sabis.')}
+ finally{$('liveTvRefresh').disabled=false}
+}
 $('liveRadarButton').onclick=async()=>{
  const f=fixtures.find(x=>String(x.fixture?.id)===$('fixtureSelect').value);if(!f)return;
- const out=$('liveRadarPanel'),btn=$('liveRadarButton'),status=f.fixture?.status?.short||'';
- const live=['1H','HT','2H','ET','BT','P','SUSP','INT','LIVE'].includes(status);
- if(!live){out.textContent='Wannan wasa ba ya gudana kai tsaye yanzu. Live Radar zai nuna bayanai ne idan wasan yana gudana kuma mai samar da bayanai ya kawo live statistics.';return}
- btn.disabled=true;out.textContent='Ana ɗauko live events da statistics...';
- try{
-  const {data,error}=await sb.functions.invoke('football-data',{body:{action:'live-radar',fixture:f.fixture.id}});
-  if(error)throw error;if(data?.error)throw new Error(data.error);
-  out.replaceChildren();
-  const card=document.createElement('section');card.className='analysis-card intel-center';
-  const head=document.createElement('h3');head.textContent='📡 LIVE MATCH TURNING POINT RADAR';card.appendChild(head);
-  const note=document.createElement('p');note.className='muted';note.textContent='Live data daga API-Football. Pressure indicator lissafi ne daga shots, shots on target da corners idan sun samu; ba official momentum metric ba.';card.appendChild(note);
-  const grid=document.createElement('div');grid.className='intel-grid';
-  (data.teams||[]).forEach(t=>{const box=document.createElement('div');box.className='intel-item';const b=document.createElement('b');b.textContent=t.team;const s=document.createElement('span');s.textContent='Shots: '+(t.shots??'—')+' · On target: '+(t.onTarget??'—')+' · Corners: '+(t.corners??'—')+' · Possession: '+(t.possession??'—');box.append(b,s);grid.appendChild(box)});
-  if(data.pressure){const p=document.createElement('div');p.className='status';p.textContent='Attack pressure indicator: '+data.pressure.home+' vs '+data.pressure.away+' — '+(data.pressure.leader==='Even'?'Daidaito':data.pressure.leader+' ne ke gaba')+'.';card.appendChild(p)}
-  else{const p=document.createElement('p');p.className='muted';p.textContent='Ba a samu isassun statistics don ƙididdige pressure indicator ba.';card.appendChild(p)}
-  card.appendChild(grid);
-  const timeline=document.createElement('div');timeline.className='analysis-card';const title=document.createElement('h3');title.textContent='⏱️ LIVE MATCH TIMELINE';timeline.appendChild(title);
-  if((data.events||[]).length){data.events.slice().reverse().forEach(e=>{const row=document.createElement('div');row.className='metric-row';const left=document.createElement('span');left.textContent=(e.elapsed==null?'—':e.elapsed+"'")+' · '+e.type+' / '+e.detail;const right=document.createElement('b');right.textContent=[e.player,e.team].filter(Boolean).join(' — ');row.append(left,right);timeline.appendChild(row)})}
-  else{const p=document.createElement('p');p.className='muted';p.textContent='Ba a samu live events ba tukuna.';timeline.appendChild(p)}
-  card.appendChild(timeline);out.appendChild(card);
-  const foot=document.createElement('p');foot.className='muted';foot.textContent='Sabunta ta danna maɓallin RADAR. Bayanan live na iya jinkirta ko rashin samuwa bisa gasar.';out.appendChild(foot);
- }catch(e){out.textContent='Ba a iya loda Live Radar ba: '+(e.message||'Kuskuren sabis.')}
- finally{btn.disabled=false}
+ if(!isFixtureLive(f)){$('liveTvInfo').textContent='Wannan wasa ba ya gudana kai tsaye yanzu. Live TV zai fara idan wasan ya fara.';return}
+ stopLiveTvPolling();liveTvFixture=String(f.fixture.id);await loadLiveTv(f,false);
+ liveTvTimer=setInterval(()=>{const selected=fixtures.find(x=>String(x.fixture?.id)===$('fixtureSelect').value);if(!selected||String(selected.fixture.id)!==liveTvFixture||!isFixtureLive(selected)){stopLiveTvPolling();return}loadLiveTv(selected,true)},90000);
 };
+$('liveTvRefresh').onclick=()=>{const f=fixtures.find(x=>String(x.fixture?.id)===$('fixtureSelect').value);if(f)loadLiveTv(f,false)};
 $('previewSelected').onclick=async()=>{
  const f=fixtures.find(x=>String(x.fixture?.id)===$('fixtureSelect').value);if(!f)return;
  const btn=$('previewSelected'),out=$('freePreview');btn.disabled=true;out.textContent='Ana samo H2H da statistics kyauta...';
