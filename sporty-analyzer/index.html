@@ -134,7 +134,7 @@ button:active{transform:scale(.98)}
 <button id="analyzeSelected" class="primary" disabled>Analyze selected match / Yi nazari</button>
 <button id="previewSelected" type="button" disabled>🆓 Free Match Preview / Dubawa kyauta</button>
 <div id="freePreview" class="analysis-grid" aria-live="polite"></div>
-<button id="liveRadarButton" type="button" disabled>📡 LIVE MATCH TURNING POINT RADAR</button><div id="liveRadarPanel" class="analysis-grid" aria-live="polite"></div><section class="live-tv-shell" id="liveTvSection"><div class="live-tv-head"><div><div class="live-tv-badge"><i class="live-tv-dot"></i> LIVE MATCH TV · 2D</div><h3 style="margin:5px 0;color:#f4d27c">⚽ Filin wasa kai tsaye</h3></div><button id="liveTvRefresh" type="button" disabled>↻ Sabunta yanzu</button></div><div id="liveTvScore" class="live-tv-score">— <small>Zaɓi wasa mai gudana domin buɗe filin</small></div><div id="liveTvPitch" class="live-pitch"><div class="pitch-circle"></div><div class="pitch-box left"></div><div class="pitch-box right"></div><div class="pitch-six left"></div><div class="pitch-six right"></div><div class="pitch-spot left"></div><div class="pitch-spot right"></div><div id="liveTvPlayers"></div><div id="liveTvBall" class="pitch-ball">⚽</div></div><div class="live-tv-legend"><span>🟡 Gida</span><span>⚪ Baƙo</span><span>⚽ Motsin alama bisa event — ba GPS tracking ba</span></div><div id="liveTvInfo" class="muted" style="margin-top:9px">Zaɓi wasa mai gudana, sannan danna LIVE MATCH TURNING POINT RADAR.</div><div id="liveTvEvents" style="margin-top:12px"></div></section>
+<button id="liveRadarButton" type="button" disabled>📡 LIVE MATCH TURNING POINT RADAR</button><button id="sportmonksLiveButton" type="button">🟢 GWADA SPORTMONKS LIVE DATA</button><div id="sportmonksLivePanel" class="analysis-grid" aria-live="polite"></div><div id="liveRadarPanel" class="analysis-grid" aria-live="polite"></div><section class="live-tv-shell" id="liveTvSection"><div class="live-tv-head"><div><div class="live-tv-badge"><i class="live-tv-dot"></i> LIVE MATCH TV · 2D</div><h3 style="margin:5px 0;color:#f4d27c">⚽ Filin wasa kai tsaye</h3></div><button id="liveTvRefresh" type="button" disabled>↻ Sabunta yanzu</button></div><div id="liveTvScore" class="live-tv-score">— <small>Zaɓi wasa mai gudana domin buɗe filin</small></div><div id="liveTvPitch" class="live-pitch"><div class="pitch-circle"></div><div class="pitch-box left"></div><div class="pitch-box right"></div><div class="pitch-six left"></div><div class="pitch-six right"></div><div class="pitch-spot left"></div><div class="pitch-spot right"></div><div id="liveTvPlayers"></div><div id="liveTvBall" class="pitch-ball">⚽</div></div><div class="live-tv-legend"><span>🟡 Gida</span><span>⚪ Baƙo</span><span>⚽ Motsin alama bisa event — ba GPS tracking ba</span></div><div id="liveTvInfo" class="muted" style="margin-top:9px">Zaɓi wasa mai gudana, sannan danna LIVE MATCH TURNING POINT RADAR.</div><div id="liveTvEvents" style="margin-top:12px"></div></section>
 <div id="result" class="analysis-grid"></div>
 <div class="card" id="aiDoctorSection"><h2>🩺 AI MATCH DOCTOR — Wurin musamman</h2><p class="muted">Bayan cikakken nazarin wasa, rahoton AI Match Doctor zai bayyana a nan.</p><div id="aiDoctorPanel" class="analysis-grid"><div class="status">Zaɓi wasa ka yi Analyze domin ganin bayanin likitan wasa.</div></div></div>
 </div>
@@ -588,6 +588,32 @@ async function loadLiveTv(f,silent=false){
  catch(e){if(!silent)$('liveTvInfo').textContent='Ba a iya loda Live TV ba: '+(e.message||'Kuskuren sabis.')}
  finally{$('liveTvRefresh').disabled=false}
 }
+function renderSportmonksLive(data){
+ const panel=$('sportmonksLivePanel');panel.replaceChildren();
+ const head=document.createElement('section');head.className='analysis-card intel-center';
+ const h=document.createElement('h3');h.textContent='🟢 SPORTMONKS LIVE FEED';head.append(h);
+ const note=document.createElement('p');note.className='muted';note.textContent='An samu amsa daga Sportmonks. Yawan wasanni: '+Number(data.count||0)+'. '+(data.cached?'(cache)':'(sabon kira)');head.append(note);panel.append(head);
+ const list=Array.isArray(data.fixtures)?data.fixtures:[];
+ if(!list.length){const empty=document.createElement('div');empty.className='status';empty.textContent='API ta amsa lafiya, amma babu live match a cikin leagues da token ɗinka ke da izini a yanzu. '+(data.coverageNote||'');panel.append(empty);return}
+ list.forEach(match=>{
+  const card=document.createElement('section');card.className='analysis-card';
+  const teams=Array.isArray(match.participants)?match.participants:[];
+  const home=teams.find(t=>t.meta?.location==='home')||teams[0],away=teams.find(t=>t.meta?.location==='away')||teams[1];
+  const name=document.createElement('h3');name.textContent=(home?.name||'Home')+' vs '+(away?.name||'Away');card.append(name);
+  const scoreItems=Array.isArray(match.scores)?match.scores.filter(x=>!x.description||String(x.description).toLowerCase()==='current'):[];
+  const scoreFor=participant=>scoreItems.find(s=>String(s.participant_id)===String(participant?.id))?.score?.goals??'—';
+  const score=document.createElement('p');score.className='status';score.textContent='Score: '+scoreFor(home)+' - '+scoreFor(away)+' · '+(match.state?.name||'Live');card.append(score);
+  const meta=document.createElement('p');meta.className='muted';meta.textContent=(match.league?.name||'League not supplied')+' · Fixture ID: '+match.id;card.append(meta);
+  const events=Array.isArray(match.events)?match.events:[];
+  const eventLine=document.createElement('p');eventLine.textContent='Events: '+events.length+(events.length?' · '+events.slice(-3).map(e=>(e.minute??e.minute_string??'')+' '+(e.player_name||e.player?.name||e.type?.name||'Event')).join(' | '):'');card.append(eventLine);panel.append(card);
+ });
+}
+$('sportmonksLiveButton').onclick=async()=>{
+ const btn=$('sportmonksLiveButton'),panel=$('sportmonksLivePanel');btn.disabled=true;panel.textContent='Ana gwada haɗin Sportmonks daga backend...';
+ try{const {data,error}=await sb.functions.invoke('football-data',{body:{action:'sportmonks-live'}});if(error)throw error;if(data?.error)throw new Error(data.error);renderSportmonksLive(data)}
+ catch(e){panel.textContent='Sportmonks test bai yi nasara ba: '+(e.message||'Kuskuren sabis.')}
+ finally{btn.disabled=false}
+};
 $('liveRadarButton').onclick=async()=>{
  const f=fixtures.find(x=>String(x.fixture?.id)===$('fixtureSelect').value);if(!f)return;
  if(!isFixtureLive(f)){$('liveTvInfo').textContent='Wannan wasa ba ya gudana kai tsaye yanzu. Live TV zai fara idan wasan ya fara.';return}
