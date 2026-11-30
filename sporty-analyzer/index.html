@@ -299,6 +299,39 @@ function addIntelligenceCenter(r,details,injuries,fixture,comparison){
  const list=document.createElement('ul');list.className='intel-list';alerts.forEach(x=>{const li=document.createElement('li');li.textContent=x;list.appendChild(li)});card.appendChild(list);
  const foot=document.createElement('p');foot.className='metric-explain';foot.textContent='Muhimmi: '+score+'% yana nufin cikar bayanai ne kawai, ba damar cin nasara ko ingancin hasashe ba.';card.appendChild(foot);$('result').appendChild(card);
 }
+
+function addMatchDNA(comparison,home,away,details,injuries){
+ const names={form:'Form',att:'Kai hari',def:'Tsaro',goalkeeper:'Mai tsaron gida',h2h:'Tarihin fafatawa',total:'Ƙarfin gaba ɗaya'};
+ const rows=[];
+ Object.entries(names).forEach(([key,label])=>{
+  const v=comparison?.[key];if(!v||typeof v!=='object'||Array.isArray(v))return;
+  const num=x=>{if(x===null||x===undefined||x==='')return NaN;const n=Number(String(x).replace('%','').replace(/,/g,''));return Number.isFinite(n)?n:NaN};
+  const h=num(v.home),a=num(v.away);
+  if(Number.isFinite(h)&&Number.isFinite(a)){
+   const delta=Math.abs(h-a),winner=delta<0.01?'Daidaito':h>a?home:away;
+   rows.push({label,h,a,winner,delta});
+  }
+ });
+ const card=document.createElement('section');card.className='analysis-card intel-center';
+ const head=document.createElement('div');head.className='intel-head';
+ const title=document.createElement('h3');title.textContent='🧬 MATCH DNA — SIRRIN WASA';
+ const tag=document.createElement('span');tag.className='intel-tag';tag.textContent='KWATANCEN HUJJOJI';
+ head.append(title,tag);card.appendChild(head);
+ const intro=document.createElement('p');intro.className='muted';intro.textContent='Wannan fasalin yana gano inda kowace ƙungiya ta fi ɗaya bisa ƙimomin da mai samar da bayanai ya bayar. Ba ya ƙirƙirar salon wasa ko bayanan da ba a samu ba.';card.appendChild(intro);
+ const grid=document.createElement('div');grid.className='intel-grid';
+ [{v:String(rows.length),t:'Abubuwan da aka iya kwatantawa'},{v:rows.filter(x=>x.winner===home).length,t:'Fa’idodin '+home},{v:rows.filter(x=>x.winner===away).length,t:'Fa’idodin '+away}].forEach(x=>{const box=document.createElement('div');box.className='intel-item';const b=document.createElement('b');b.textContent=x.v;const s=document.createElement('span');s.textContent=x.t;box.append(b,s);grid.appendChild(box)});card.appendChild(grid);
+ const list=document.createElement('div');list.className='power-metrics';
+ if(rows.length){
+  rows.forEach(x=>{const row=document.createElement('div');row.className='metric-row';const label=document.createElement('span');label.textContent=x.label;const value=document.createElement('b');value.textContent=String(x.h)+' : '+String(x.a)+' — '+(x.winner==='Daidaito'?'Kusan daidaito':x.winner+' ya fi');row.append(label,value);list.appendChild(row)});
+  card.appendChild(list);
+ }else{const empty=document.createElement('p');empty.className='muted';empty.textContent='Ba a samu ƙimomin gida da baƙo masu dacewa da kwatantawa ba. Saboda haka ba za a iya tantance fa’ida daga wannan sashe ba.';card.appendChild(empty)}
+ const notes=[];
+ if(!(details?.response?.[0]?.lineups||[]).length)notes.push('Jerin ’yan wasa bai tabbata ba tukuna.');
+ if(!(injuries?.response||[]).length)notes.push('Ba a samu rahoton rauni ba; wannan ba hujja ba ce cewa babu masu rauni.');
+ const foot=document.createElement('p');foot.className='metric-explain';foot.textContent=notes.length?'Abubuwan da har yanzu ba a tabbatar ba: '+notes.join(' '):'An samu jerin ’yan wasa da rahoton rauni daga tushen bayanai; a duba cikakkun bayanansu a ƙasa.';
+ card.appendChild(foot);$('result').appendChild(card);
+}
+
 function renderAnalysis(home,away,competition,r,details,injuries,fixture){
  $('result').replaceChildren();
  $('result').appendChild(renderTeamIdentity(fixture,home,away));
@@ -311,6 +344,7 @@ function renderAnalysis(home,away,competition,r,details,injuries,fixture){
  const comparison=r.comparison||{};
  addIntelligenceCenter(r,details,injuries,fixture,comparison);
  addPowerCenter(comparison,home,away);
+ addMatchDNA(comparison,home,away,details,injuries);
  Object.entries(comparison).forEach(([key,value])=>{
   const title=labels[key]||key.replaceAll('_',' ').replace(/\b\w/g,x=>x.toUpperCase());
   const help=metricHelp[title];
