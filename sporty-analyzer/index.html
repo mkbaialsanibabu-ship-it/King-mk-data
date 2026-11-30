@@ -103,6 +103,8 @@ button:active{transform:scale(.98)}
 <div class="field"><label>Select match / Zaɓi wasa</label><select id="fixtureSelect" disabled><option value="">Da farko nemo wasanni</option></select></div>
 <div id="fixtureInfo" class="muted"></div>
 <button id="analyzeSelected" class="primary" disabled>Analyze selected match / Yi nazari</button>
+<button id="previewSelected" type="button" disabled>🆓 Free Match Preview / Dubawa kyauta</button>
+<div id="freePreview" class="analysis-grid" aria-live="polite"></div>
 <div id="result" class="analysis-grid"></div>
 </div>
 <div class="card"><h2>📊 Your Analyzer Stats</h2><p class="muted">Kididdigar amfani da app ɗinka daga nazarurrukan da ka adana.</p><div id="personalStats" class="statgrid"><div class="stat"><b>—</b><span>Jimillar nazari</span></div><div class="stat"><b>—</b><span>Ƙungiyoyi daban-daban</span></div><div class="stat"><b>—</b><span>Wasan ƙarshe</span></div></div></div><div class="card"><h2>Saved analysis history</h2><button id="refresh">Refresh history</button><div id="history" class="result muted"></div></div>
@@ -225,7 +227,7 @@ $('loadFixtures').onclick=async()=>{
 };
 $('fixtureSelect').onchange=()=>{
  const f=fixtures.find(x=>String(x.fixture?.id)===$('fixtureSelect').value);
- $('analyzeSelected').disabled=!f;if(f)showFixture(f);else $('fixtureInfo').textContent='';
+ $('analyzeSelected').disabled=!f;$('previewSelected').disabled=!f;if(f){$('freePreview').replaceChildren();showFixture(f)}else{$('fixtureInfo').textContent='';$('freePreview').replaceChildren()}
 };
 
 function addAnalysisCard(title, rows){
@@ -415,6 +417,30 @@ function renderAnalysis(home,away,competition,r,details,injuries,fixture){
  $('copyMatchReport').onclick=()=>copyText(latestShareReport);
  const note=document.createElement('p');note.className='muted';note.textContent=tr('extra');$('result').appendChild(note);
 }
+$('previewSelected').onclick=async()=>{
+ const f=fixtures.find(x=>String(x.fixture?.id)===$('fixtureSelect').value);if(!f)return;
+ const btn=$('previewSelected'),out=$('freePreview');btn.disabled=true;out.textContent='Ana samo H2H da statistics kyauta...';
+ try{
+  const {data,error}=await sb.functions.invoke('football-data',{body:{action:'preview',fixture:f.fixture.id,home:f.teams.home.id,away:f.teams.away.id}});
+  if(error)throw error;if(data?.error)throw new Error(data.error);
+  out.replaceChildren();
+  const card=document.createElement('section');card.className='analysis-card intel-center';
+  const title=document.createElement('h3');title.textContent='🆓 FREE MATCH PREVIEW — '+f.teams.home.name+' vs '+f.teams.away.name;card.appendChild(title);
+  const note=document.createElement('p');note.className='muted';note.textContent='Wannan dubawa kyauta ce; ba a cire credits ba. Statistics na yanzu na iya zama babu idan ba a fara wasa ba.';card.appendChild(note);
+  const h2h=document.createElement('div');h2h.className='analysis-card';const ht=document.createElement('h3');ht.textContent='Head to Head — haduwar baya';h2h.appendChild(ht);
+  const meetings=data.h2h?.response||[];
+  if(meetings.length){meetings.slice(0,5).forEach(m=>{const p=document.createElement('p');p.className='metric-row';const date=m.fixture?.date?new Date(m.fixture.date).toLocaleDateString():'Rana ba a samu ba';p.textContent=date+' · '+(m.teams?.home?.name||'Gida')+' '+(m.goals?.home??'—')+' - '+(m.goals?.away??'—')+' '+(m.teams?.away?.name||'Baƙo');h2h.appendChild(p)})}
+  else{const p=document.createElement('p');p.className='muted';p.textContent='Ba a samu tarihin haduwa daga API ba.';h2h.appendChild(p)}
+  card.appendChild(h2h);
+  const statsCard=document.createElement('div');statsCard.className='analysis-card';const st=document.createElement('h3');st.textContent='Live / Match Statistics';statsCard.appendChild(st);
+  const teams=data.statistics?.response||[];
+  if(teams.length>=2){const homeStats=teams[0]?.statistics||[],awayStats=teams[1]?.statistics||[];const wanted=['Ball Possession','Total Shots','Shots on Goal','Corner Kicks','Fouls','Yellow Cards','Red Cards','Goalkeeper Saves'];wanted.forEach(label=>{const hv=homeStats.find(x=>x.type===label)?.value,av=awayStats.find(x=>x.type===label)?.value;if(hv!=null||av!=null){const row=document.createElement('div');row.className='metric-row';const l=document.createElement('span');l.textContent=label;const v=document.createElement('b');v.textContent=String(hv??'—')+'  |  '+String(av??'—');row.append(l,v);statsCard.appendChild(row)}})}
+  else{const p=document.createElement('p');p.className='muted';p.textContent='Ba a samu statistics na wannan wasa ba tukuna. Idan wasa bai fara ba, wannan abu ne na al’ada.';statsCard.appendChild(p)}
+  card.appendChild(statsCard);out.appendChild(card);
+  const foot=document.createElement('p');foot.className='muted';foot.textContent='Bayanai daga API-Football; coverage da samuwarsu sun bambanta bisa wasa da gasa.';out.appendChild(foot);
+ }catch(e){out.textContent='Ba a iya loda free preview ba: '+(e.message||'Kuskuren sabis.')}
+ finally{btn.disabled=false}
+};
 $('analyzeSelected').onclick=async()=>{
  const f=fixtures.find(x=>String(x.fixture?.id)===$('fixtureSelect').value);if(!f)return;
  $('analyzeSelected').disabled=true;$('result').textContent=tr('analyzing');
