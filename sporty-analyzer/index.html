@@ -553,7 +553,7 @@ function drawLiveTv(f,data){
  const sub=document.createElement('small');sub.textContent='LIVE · '+(f.fixture?.status?.elapsed!=null?f.fixture.status.elapsed+"'":(f.fixture?.status?.long||'Ana gudana'));$('liveTvScore').append(scoreText,sub);
  const players=$('liveTvPlayers');players.replaceChildren();const entries=data.lineups||[];
  entries.slice(0,2).forEach((team,index)=>{const side=index===0?'home':'away';(team.startXI||[]).forEach(p=>{
-  let row=1,col=1;if(p.grid&&/^\\d+:\\d+$/.test(p.grid)){const parts=p.grid.split(':').map(Number);row=parts[0];col=parts[1]}
+  let row=1,col=1;if(p.grid&&/^\d+:\d+$/.test(p.grid)){const parts=p.grid.split(':').map(Number);row=parts[0];col=parts[1]}
   else{const group=String(p.pos||'').toUpperCase();row=group==='G'?1:group==='D'?2:group==='M'?3:4;const same=(team.startXI||[]).filter(x=>String(x.pos||'').toUpperCase()===group);col=same.findIndex(x=>x.id===p.id)+1}
   const maxCol=Math.max(3,...(team.startXI||[]).map(x=>Number(String(x.grid||'').split(':')[1])||0));
   const x=side==='home'?5+Math.min(4,row-1)*10:95-Math.min(4,row-1)*10;
