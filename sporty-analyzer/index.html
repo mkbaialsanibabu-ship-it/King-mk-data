@@ -84,7 +84,31 @@ function addAnalysisCard(title, rows){
  $('result').appendChild(card);
 }
 function metricValue(v){if(v===null||v===undefined||v==='')return 'Ba a samu ba';return typeof v==='object'?JSON.stringify(v):String(v)}
-function renderAnalysis(home,away,competition,r){
+
+function renderExtraData(details, injuries, home, away){
+ const fx=details?.response?.[0];
+ const stats=fx?.statistics||[];
+ if(stats.length){
+  const rows=[];
+  const h=stats[0],a=stats[1];
+  const wanted=['Ball Possession','Total Shots','Shots on Goal','Shots off Goal','Corner Kicks','Fouls','Yellow Cards','Red Cards','Goalkeeper Saves','Total passes','Passes %'];
+  wanted.forEach(label=>{const hv=h?.statistics?.find(x=>x.type===label)?.value;const av=a?.statistics?.find(x=>x.type===label)?.value;if(hv!=null||av!=null)rows.push([label,metricValue(hv)+'  |  '+metricValue(av)])});
+  if(rows.length)addAnalysisCard('Kididdigar wasan (home | away)',rows);
+ }
+ const lineups=fx?.lineups||[];
+ if(lineups.length){
+  lineups.forEach(team=>{const nm=team.team?.name||'Ƙungiya';const players=(team.startXI||[]).map(x=>x.player?.name).filter(Boolean);const subs=(team.substitutes||[]).map(x=>x.player?.name).filter(Boolean);
+   addAnalysisCard('Jerin ’yan wasa — '+nm,[['Tsarin wasa',metricValue(team.formation)],['Koci',metricValue(team.coach?.name)],['Starting XI',players.length?players.join(', '):'Ba a samu ba'],['Masu maye',subs.length?subs.join(', '):'Ba a samu ba']]);
+  });
+ }else addAnalysisCard('Lineups — jerin ’yan wasa',[['Matsayi','Ba a samu jerin ’yan wasa ba tukuna. Yawanci ana fitowa kusa da lokacin wasa.']]);
+ const injured=injuries?.response||[];
+ if(injured.length){
+  const rows=injured.map(item=>[(item.player?.name||'Player')+' ('+(item.team?.name||'')+')',item.player?.reason||item.player?.type||'Ba a bayyana dalili ba']);
+  addAnalysisCard('Rauni ko dakatarwa',rows);
+ }else addAnalysisCard('Rauni ko dakatarwa',[['Bayanai','Ba a samu rahoton rauni/dakatarwa daga API ba. Wannan ba yana tabbatar da cewa babu masu rauni ba.']]);
+}
+
+function renderAnalysis(home,away,competition,r,details,injuries){
  $('result').replaceChildren();
  const heading=document.createElement('h2');heading.className='gold';heading.textContent=home+' vs '+away;$('result').appendChild(heading);
  const league=document.createElement('p');league.className='muted';league.textContent='Gasa: '+(competition||'Ba a sani ba');$('result').appendChild(league);
@@ -104,7 +128,8 @@ function renderAnalysis(home,away,competition,r){
    addAnalysisCard(title,rows.length?rows:[['Bayanai',metricValue(value)]]);
   }else addAnalysisCard(title,[['Sakamako',metricValue(value)]]);
  });
- const note=document.createElement('p');note.className='muted';note.textContent='An samo wannan nazari daga API-Football. Hasashe ne, ba tabbacin sakamako ba.';$('result').appendChild(note);
+ renderExtraData(details,injuries,home,away);
+ const note=document.createElement('p');note.className='muted';note.textContent='An samo wannan nazari daga API-Football. Wasu bayanai na iya rashin samuwa ga wasu gasa ko kafin lokacin wasa. Hasashe ne, ba tabbacin sakamako ba.';$('result').appendChild(note);
 }
 $('analyzeSelected').onclick=async()=>{
  const f=fixtures.find(x=>String(x.fixture?.id)===$('fixtureSelect').value);if(!f)return;
@@ -115,7 +140,7 @@ $('analyzeSelected').onclick=async()=>{
   const p=data.prediction||{},pr=p.predictions||{},pctg=pr.percent||{};
   const result={home:pct(pctg.home),draw:pct(pctg.draw),away:pct(pctg.away),winner:pr.winner?.name||'Ba a iya tantancewa',advice:pr.advice||'Babu shawara daga mai samar da bayanai',goals:pr.goals||{},comparison:p.comparison||{},source:'API-Football'};
   const comp=f.league?.name||'';
-  renderAnalysis(f.teams.home.name,f.teams.away.name,comp,result);
+  renderAnalysis(f.teams.home.name,f.teams.away.name,comp,result,data.fixtureDetails,data.injuries);
   await save(f.teams.home.name,f.teams.away.name,comp,{fixture:f},result,'automatic');const savedNote=document.createElement('p');savedNote.className='muted';savedNote.textContent='An adana nazarin cikin tarihin account ɗinka.';$('result').appendChild(savedNote);history();
  }catch(e){$('result').textContent='Ba a kammala nazari ba: '+(e.message||'Kuskuren sabis.');}
  finally{$('analyzeSelected').disabled=false}
