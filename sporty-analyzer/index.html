@@ -283,6 +283,53 @@ function addMatchSimulationLab(home,away,goals){
  const foot=document.createElement('p');foot.className='metric-explain';foot.textContent='Gwaje-gwaje: 10,000. Sakamakon simulation yana dogara ne da expected goals da aka samu daga mai samar da bayanai; ba ya amfani da live events kai tsaye kuma ba ya tabbatar da abin da zai faru.';card.appendChild(foot);
  $('result').appendChild(card);
 }
+function addAIMatchDoctor(comparison,home,away,prediction,details,injuries){
+ const card=document.createElement('section');card.className='analysis-card intel-center';
+ const title=document.createElement('h3');title.textContent='🩺 AI MATCH DOCTOR';card.appendChild(title);
+ const intro=document.createElement('p');intro.className='metric-explain';intro.textContent='Evidence-based explanation: wannan sashe yana fassara bayanan API da aka samu. Ba ya ƙirƙirar bayanan da ba su zo ba.';card.appendChild(intro);
+ const insights=[];
+ const labels=[['form','Form'],['att','Attack'],['def','Defense'],['goalkeeper','Goalkeeper'],['h2h','Head-to-head'],['total','Overall strength']];
+ let homeEdges=0,awayEdges=0,usable=0;
+ labels.forEach(([key,label])=>{
+  const item=comparison?.[key];if(!item||typeof item!=='object'||Array.isArray(item))return;
+  const hn=Number(String(item.home??'').replace('%','')),an=Number(String(item.away??'').replace('%',''));
+  if(!Number.isFinite(hn)||!Number.isFinite(an)||item.home==null||item.away==null||item.home===''||item.away==='')return;
+  usable++;
+  const delta=hn-an;
+  if(Math.abs(delta)<0.01)insights.push(label+': babu gagarumin bambanci a ƙimomin da aka samu.');
+  else if(delta>0){homeEdges++;insights.push(label+': '+home+' na gaba da '+away+' bisa ƙimar da aka samu.');}
+  else{awayEdges++;insights.push(label+': '+away+' na gaba da '+home+' bisa ƙimar da aka samu.');}
+ });
+ if(usable){
+  const p=document.createElement('p');p.className='metric-row';p.textContent='Kwatancen da aka iya tantancewa: '+usable+' ma’aunai. Amfanin gida: '+homeEdges+'; amfanin baƙo: '+awayEdges+'.';card.appendChild(p);
+  insights.forEach(line=>{const item=document.createElement('p');item.className='metric-explain';item.textContent='• '+line;card.appendChild(item)});
+ }else{
+  const p=document.createElement('p');p.className='muted';p.textContent='Babu isassun ƙimomin kwatance don bayyana wace ƙungiya ta fi. Ba za mu yi hasashe daga bayanan da ba su nan ba.';card.appendChild(p);
+ }
+ const homeGoals=prediction?.goals?.home,awayGoals=prediction?.goals?.away;
+ if(homeGoals!=null&&awayGoals!=null){
+  const h=Number(homeGoals),a=Number(awayGoals);
+  if(Number.isFinite(h)&&Number.isFinite(a)){
+   const p=document.createElement('p');p.className='metric-explain';
+   p.textContent='Expected goals da aka samu: '+home+' '+h+'; '+away+' '+a+'. Wannan ƙiyasin damar ƙwallaye ne, ba ainihin score ba.';
+   card.appendChild(p);
+  }
+ }else{
+  const p=document.createElement('p');p.className='muted';p.textContent='Expected goals bai samu daga bayanan prediction ba; an bar wannan ɓangaren babu.';
+  card.appendChild(p);
+ }
+ const injuryList=injuries?.response||[];
+ const injuryNote=document.createElement('p');injuryNote.className='metric-explain';
+ injuryNote.textContent=injuryList.length?'An samu '+injuryList.length+' bayanan injury/suspension daga API. Duba jerin bayanan ƙasa domin tantance sunaye da ƙungiyoyi.':'Ba a samu jerin injuries/suspensions ba. Wannan ba yana tabbatar da cewa babu injured players ba.';
+ card.appendChild(injuryNote);
+ const lineupList=details?.response?.[0]?.lineups||[];
+ const lineupNote=document.createElement('p');lineupNote.className='metric-explain';
+ lineupNote.textContent=lineupList.length?'An samu bayanan lineup daga API.':'Ba a samu lineup ba; ba za a iya tantance tasirin zaɓin ’yan wasa ba.';
+ card.appendChild(lineupNote);
+ const risk=document.createElement('p');risk.className='muted';risk.textContent='Iyakar bayanai: wannan bayani yana amfani da prediction/comparison, lineups da injuries da API ya bayar kawai. Ba a haɗa sabon samfurin LLM ko bayanan live a nan ba.';
+ card.appendChild(risk);
+ $('result').appendChild(card);
+}
 function addPowerCenter(comparison,home,away){
  const keys=[['form','Form'],['att','Attack'],['def','Defense'],['goalkeeper','Goalkeeper'],['total','Overall strength']];
  const points=[];
@@ -442,6 +489,7 @@ function renderAnalysis(home,away,competition,r,details,injuries,fixture){
  addIntelligenceCenter(r,details,injuries,fixture,comparison);
  addPowerCenter(comparison,home,away);
  addMatchDNA(comparison,home,away,details,injuries);
+ addAIMatchDoctor(comparison,home,away,r,details,injuries);
  Object.entries(comparison).forEach(([key,value])=>{
   const title=labels[key]||key.replaceAll('_',' ').replace(/\b\w/g,x=>x.toUpperCase());
   const help=metricHelp[title];
