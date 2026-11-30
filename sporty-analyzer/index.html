@@ -68,7 +68,7 @@ button:active{transform:scale(.98)}
 .identity-vs{font-weight:1000;font-size:18px;color:#f2cd70}
 .metric-explain{font-size:12px;line-height:1.55;color:#b7c6d9;margin:12px 0 0;padding-top:10px;border-top:1px dashed rgba(155,177,208,.28)}
 @media(max-width:420px){.match-identity{gap:6px;padding:13px}.identity-team img{width:48px;height:48px}.identity-vs{font-size:14px}}
-</style></head>
+.intel-center{grid-column:1/-1;border:1px solid rgba(240,196,91,.78);background:linear-gradient(145deg,rgba(7,23,45,.97),rgba(10,14,29,.97));position:relative}.intel-center:before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:linear-gradient(#ffe49a,#b47a28)}.intel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.intel-score{font-size:30px;font-weight:950;color:#f5d27b}.intel-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px;margin:14px 0}.intel-item{background:rgba(2,10,24,.75);border:1px solid rgba(137,162,196,.3);border-radius:11px;padding:12px}.intel-item b{display:block;color:#f4d27c;font-size:18px;margin-bottom:4px}.intel-item span{font-size:12px;color:#c4d0e0;line-height:1.45}.intel-list{margin:8px 0 0;padding-left:20px;color:#dce5f1;font-size:13px;line-height:1.7}.intel-tag{display:inline-block;border:1px solid #98743b;border-radius:99px;padding:5px 9px;color:#ffdf97;font-size:11px;font-weight:800}</style></head>
 <body><main class="wrap">
 <header class="top"><div class="logo">KING MK <span class="gold">SPORTY ANALYZER</span></div><div class="tabs"><label for="languageSelect">Language / Harshe</label><select id="languageSelect" style="width:auto;min-width:125px;padding:8px"><option value="ha">🇳🇬 Hausa</option><option value="en">🇬🇧 English</option><option value="ar">🇸🇦 العربية</option><option value="fr">🇫🇷 Français</option><option value="es">🇪🇸 Español</option></select><button id="logout" class="hidden">Logout</button></div></header>
 <div id="auth" class="card" style="max-width:470px;margin:7vh auto">
@@ -259,6 +259,31 @@ const metricHelp={
  'Goals — ƙwallaye':'Bayanan ƙwallaye da aka samu daga mai samar da bayanai.',
  'Jimillar ƙarfin ƙungiya':'Taƙaitaccen kwatancen ƙarfinsu bisa bayanan da aka samu.'
 };
+function addIntelligenceCenter(r,details,injuries,fixture,comparison){
+ const fx=details?.response?.[0],stats=fx?.statistics||[],lineups=fx?.lineups||[];
+ const pred=[r.home,r.draw,r.away].every(v=>Number.isFinite(v));
+ const keys=['form','att','def','goalkeeper','h2h','total'].filter(k=>comparison&&comparison[k]!=null);
+ const hasStats=stats.some(t=>Array.isArray(t.statistics)&&t.statistics.length);
+ const hasLineups=lineups.length>0,hasInjury=Array.isArray(injuries?.response)&&injuries.response.length>0;
+ const checks=[pred,keys.length>0,hasStats,hasLineups,hasInjury],score=Math.round(checks.filter(Boolean).length/5*100);
+ const sorted=[r.home,r.draw,r.away].filter(Number.isFinite).sort((a,b)=>b-a),margin=sorted.length===3?sorted[0]-sorted[1]:null;
+ const alerts=[];
+ if(!pred)alerts.push('Hasashen 1X2 bai cika ba.');
+ if(!hasLineups)alerts.push('Ba a tabbatar da jerin ’yan wasa ba; canjin lineup na iya sauya wasa.');
+ if(!hasInjury)alerts.push('Ba a samu rahoton rauni ba. Wannan ba yana tabbatar da babu masu rauni ba.');
+ if(!hasStats)alerts.push('Ba a samu kididdigar wasa ba; wannan yana rage zurfin nazari.');
+ if(margin!==null&&margin<8)alerts.push('Manyan hasashe biyu sun yi kusa — wasan na iya zama mai wahalar tantancewa.');
+ if(margin!==null&&margin>=25)alerts.push('Hasashe ya karkata ga zaɓi ɗaya, amma ba tabbacin sakamako ba.');
+ if(!alerts.length)alerts.push('An samu muhimman bayanai; duk da haka wasan na iya ba da mamaki.');
+ const card=document.createElement('section');card.className='analysis-card intel-center';
+ const head=document.createElement('div');head.className='intel-head';const title=document.createElement('h3');title.textContent='🧠 MATCH INTELLIGENCE CENTER';const tag=document.createElement('span');tag.className='intel-tag';tag.textContent='BAYANAI DA HUJJOJI';head.append(title,tag);card.appendChild(head);
+ const intro=document.createElement('p');intro.className='muted';intro.textContent='Yana auna cikar bayanan da aka samu, yana nuna gibi da abubuwan da za su iya sauya nazari. Ba ya ƙirƙirar bayanan da ba su zo daga API ba.';card.appendChild(intro);
+ const grid=document.createElement('div');grid.className='intel-grid';
+ [{v:score+'%',t:'Cikar bayanai',d:'Kashi na rukunan bayanai da aka samu.'},{v:keys.length+'/6',t:'Kwatancen ƙungiya',d:'Rukunan ƙarfi da aka samu daga API.'},{v:hasLineups?'Akwai':'Babu',t:'Jerin ’yan wasa',d:'Ko an samu lineup daga API.'},{v:margin===null?'—':margin.toFixed(1)+'%',t:'Tazarar hasashe',d:'Bambanci tsakanin manyan hasashe biyu.'}].forEach(x=>{const box=document.createElement('div');box.className='intel-item';const b=document.createElement('b');b.textContent=x.v;const s=document.createElement('span');s.textContent=x.t+' — '+x.d;box.append(b,s);grid.appendChild(box)});card.appendChild(grid);
+ const sub=document.createElement('h3');sub.textContent='Abubuwan da ya kamata a kula da su';card.appendChild(sub);
+ const list=document.createElement('ul');list.className='intel-list';alerts.forEach(x=>{const li=document.createElement('li');li.textContent=x;list.appendChild(li)});card.appendChild(list);
+ const foot=document.createElement('p');foot.className='metric-explain';foot.textContent='Muhimmi: '+score+'% yana nufin cikar bayanai ne kawai, ba damar cin nasara ko ingancin hasashe ba.';card.appendChild(foot);$('result').appendChild(card);
+}
 function renderAnalysis(home,away,competition,r,details,injuries,fixture){
  $('result').replaceChildren();
  $('result').appendChild(renderTeamIdentity(fixture,home,away));
@@ -269,9 +294,11 @@ function renderAnalysis(home,away,competition,r,details,injuries,fixture){
  addAnalysisCard(tr('advice'),[['Shawara',r.advice]]);
  const labels={form:'Form — wasannin baya',att:'Attack — kai hari',def:'Defense — tsaro',goalkeeper:'Goalkeeper — mai tsaron gida',h2h:'Head to Head — tarihin fafatawa',poisson_distribution:'Poisson — ƙididdigar ƙwallaye',goals:'Goals — ƙwallaye',total:'Jimillar ƙarfin ƙungiya'};
  const comparison=r.comparison||{};
+ addIntelligenceCenter(r,details,injuries,fixture,comparison);
  addPowerCenter(comparison,home,away);
  Object.entries(comparison).forEach(([key,value])=>{
   const title=labels[key]||key.replaceAll('_',' ').replace(/\b\w/g,x=>x.toUpperCase());
+  const help=metricHelp[title];
   if(value&&typeof value==='object'&&!Array.isArray(value)){
    const rows=[];
    if(Object.prototype.hasOwnProperty.call(value,'home'))rows.push([home,metricValue(value.home)]);
