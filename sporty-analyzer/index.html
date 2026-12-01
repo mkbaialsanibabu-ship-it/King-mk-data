@@ -165,6 +165,89 @@ es:{language:'Idioma',welcome:'Bienvenido',intro:'Análisis de fútbol en varios
 };
 let language=localStorage.getItem('kmk-language')||'ha';
 function tr(k){return LANG[language]?.[k]||LANG.ha[k]||k}
+
+/* Complete UI localization layer: translates fixed interface copy in static and dynamically rendered panels. API team/league/player names and numeric data remain unchanged. */
+const UI_TEXT={
+'AI MATCH INTELLIGENCE — RAHOTON HANKALI':['AI MATCH INTELLIGENCE','ذكاء المباراة','INTELLIGENCE DU MATCH','INTELIGENCIA DEL PARTIDO'],
+'RULE-BASED · BAYANAI NA GASKIYA':['RULE-BASED · VERIFIED DATA','قائم على القواعد · بيانات موثوقة','BASÉ SUR DES RÈGLES · DONNÉES VÉRIFIÉES','BASADO EN REGLAS · DATOS VERIFICADOS'],
+'Wannan rahoto yana haɗa hasashen API, kwatancen ƙungiyoyi da bayanan wasan da aka samu. Tsarin ƙa’idoji ne; ba ya amfani da AI model na waje kuma ba ya ƙirƙirar bayanan da ba su nan.':['This report combines API predictions, team comparisons and available match data. It is rule-based; it does not use an external AI model or invent missing data.','يجمع هذا التقرير توقعات API ومقارنات الفرق وبيانات المباراة المتاحة. يعتمد على قواعد ولا يستخدم نموذج ذكاء اصطناعي خارجياً ولا يختلق بيانات مفقودة.','Ce rapport combine les pronostics API, les comparaisons d’équipes et les données disponibles. Il repose sur des règles, sans modèle IA externe ni données inventées.','Este informe combina pronósticos de API, comparaciones de equipos y datos disponibles. Se basa en reglas, no usa un modelo externo ni inventa datos.'],
+'⚠️ Abubuwan haɗari da ya kamata a duba':['⚠️ Risk factors to review','⚠️ عوامل الخطر التي يجب مراجعتها','⚠️ Facteurs de risque à examiner','⚠️ Factores de riesgo que debes revisar'],
+'🎯 Inda ƙungiyoyi suka bambanta':['🎯 Where the teams differ','🎯 أوجه الاختلاف بين الفريقين','🎯 Différences entre les équipes','🎯 Diferencias entre los equipos'],
+'⏱️ Goal Timing Analysis — lokacin ƙwallaye':['⏱️ Goal timing analysis','⏱️ تحليل توقيت الأهداف','⏱️ Analyse du moment des buts','⏱️ Análisis del momento de los goles'],
+'Hasashen 1X2 bai cika ba.':['The 1X2 prediction is incomplete.','توقع 1X2 غير مكتمل.','Le pronostic 1X2 est incomplet.','La predicción 1X2 está incompleta.'],
+'Manyan hasashe biyu sun yi kusa; sakamakon yana da rashin tabbas.':['The top two outcomes are close; the result is uncertain.','النتيجتان الأكثر احتمالاً متقاربتان؛ النتيجة غير مؤكدة.','Les deux résultats principaux sont proches ; le résultat est incertain.','Los dos resultados principales están muy próximos; el resultado es incierto.'],
+'Ba a tabbatar da jerin ’yan wasa ba.':['The lineups have not been confirmed.','لم يتم تأكيد التشكيلات.','Les compositions ne sont pas confirmées.','Las alineaciones no están confirmadas.'],
+'Ba a samu cikakken kididdigar wasan ba.':['Complete match statistics are unavailable.','إحصاءات المباراة الكاملة غير متاحة.','Les statistiques complètes du match sont indisponibles.','No hay estadísticas completas del partido.'],
+'Ba a samu rahoton rauni ba; wannan ba hujja ba ce cewa babu masu rauni.':['No injury report is available; this does not mean there are no injured players.','لا يتوفر تقرير إصابات؛ وهذا لا يعني عدم وجود لاعبين مصابين.','Aucun rapport de blessure disponible ; cela ne signifie pas qu’il n’y a aucun blessé.','No hay informe de lesiones; esto no significa que no haya jugadores lesionados.'],
+'Kwatancen ƙungiyoyi bai kai ma’aunai uku ba.':['Fewer than three team comparison metrics are available.','تتوفر أقل من ثلاثة مقاييس لمقارنة الفريقين.','Moins de trois indicateurs de comparaison sont disponibles.','Hay menos de tres métricas para comparar los equipos.'],
+'Ba a gano babban gibi a cikin bayanan da aka duba ba; wannan ba tabbacin sakamako ba ne.':['No major data gap was found in the reviewed information; this is not a guarantee.','لم يتم العثور على نقص كبير في البيانات التي تمت مراجعتها؛ وهذا ليس ضماناً للنتيجة.','Aucune lacune majeure n’a été détectée dans les données examinées ; cela ne garantit pas le résultat.','No se detectó una gran carencia en los datos revisados; esto no garantiza el resultado.'],
+'Ba a samu isassun ƙimomin kwatance don gano inda wata ƙungiya ta fi ba.':['There are not enough comparison values to identify an advantage.','لا توجد قيم مقارنة كافية لتحديد الفريق الأفضل.','Les valeurs de comparaison sont insuffisantes pour identifier un avantage.','No hay suficientes valores comparativos para identificar una ventaja.'],
+'Ba a samu goal events a bayanan wannan wasa ba tukuna. Saboda haka ba za a ƙirƙiri tarihin lokacin ƙwallaye ko ikirarin cewa ƙungiya ta fi cin ƙwallo a wani lokaci ba.':['No goal events are available for this match yet. Goal timing history or claims about scoring periods will not be invented.','لا تتوفر أحداث أهداف لهذه المباراة حتى الآن. لن يتم اختلاق سجل توقيت الأهداف أو ادعاءات حول فترات التسجيل.','Aucun événement de but n’est encore disponible. L’historique des buts ou les affirmations sur les périodes de marquage ne seront pas inventés.','Aún no hay eventos de gol para este partido. No se inventará un historial ni afirmaciones sobre periodos de anotación.'],
+'Muhimmi: Alamar haɗari tana auna gibin bayanai da kusancin hasashe ne kawai; ba ta nufin yiwuwar rashin nasara kai tsaye. Duba rahoton ƙasa da cikakkun bayanan API kafin yanke hukunci.':['Important: The risk indicator measures data gaps and how close predictions are; it does not directly measure the chance of losing. Review the report and full API data before deciding.','مهم: يقيس مؤشر المخاطر نقص البيانات وتقارب التوقعات فقط؛ ولا يقيس مباشرة احتمال الخسارة. راجع التقرير وبيانات API قبل اتخاذ القرار.','Important : l’indicateur de risque mesure les lacunes de données et la proximité des pronostics ; il ne mesure pas directement le risque de défaite. Consultez le rapport et les données API.','Importante: el indicador de riesgo mide las carencias de datos y la cercanía de los pronósticos; no mide directamente la probabilidad de perder. Revisa el informe y los datos API.'],
+'📊 FULL MATCH ANALYSIS — CIKAKKEN NAZARIN WASA':['📊 FULL MATCH ANALYSIS','📊 تحليل المباراة الكامل','📊 ANALYSE COMPLÈTE DU MATCH','📊 ANÁLISIS COMPLETO DEL PARTIDO'],
+'Rahoton nan ya haɗa hasashen 1X2, ƙwallaye, kwatancen ƙarfin gida da baƙo, form, kai hari, tsaro, goalkeeper, tarihin fafatawa, kididdiga, lineups da rauni idan mai samar da bayanai ya bayar. Duk abin da bai samu ba za a nuna shi a matsayin babu bayanai.':['This report combines 1X2 predictions, goals, home/away strength, form, attack, defence, goalkeeper, head-to-head, statistics, lineups and injuries when supplied by the provider. Missing data is shown as unavailable.','يجمع هذا التقرير توقعات 1X2 والأهداف وقوة صاحب الأرض والضيف ومستوى الفريقين والهجوم والدفاع وحارس المرمى والمواجهات والإحصاءات والتشكيلات والإصابات عند توفرها. ستظهر البيانات المفقودة على أنها غير متاحة.','Ce rapport regroupe les pronostics 1X2, les buts, la force domicile/extérieur, la forme, l’attaque, la défense, le gardien, les confrontations, les statistiques, les compositions et les blessures si le fournisseur les transmet. Les données manquantes sont signalées.','Este informe reúne predicciones 1X2, goles, fuerza local/visitante, forma, ataque, defensa, portero, enfrentamientos, estadísticas, alineaciones y lesiones cuando el proveedor las facilita. Los datos ausentes se indican como no disponibles.'],
+'Raba rahoton wannan wasa':['Share this match report','مشاركة تقرير المباراة','Partager ce rapport du match','Compartir este informe del partido'],
+'Ka aika takaitaccen rahoton nazari ga abokanka ta WhatsApp ko wani app.':['Send a short analysis report to friends through WhatsApp or another app.','أرسل ملخص التحليل إلى أصدقائك عبر واتساب أو تطبيق آخر.','Envoyez un bref rapport d’analyse à vos amis via WhatsApp ou une autre application.','Envía un breve informe de análisis a tus amigos por WhatsApp u otra aplicación.'],
+'📲 Raba rahoto':['📲 Share report','📲 مشاركة التقرير','📲 Partager le rapport','📲 Compartir informe'],
+'📋 Kwafi rahoto':['📋 Copy report','📋 نسخ التقرير','📋 Copier le rapport','📋 Copiar informe'],
+'Shawara':['Recommendation','التوصية','Recommandation','Recomendación'],
+'Gida':['Home','المضيف','Domicile','Local'],
+'Baƙo':['Away','الضيف','Extérieur','Visitante'],
+'Bayanai':['Data','البيانات','Données','Datos'],
+'Sakamako':['Result','النتيجة','Résultat','Resultado'],
+'Jimillar nazari':['Total analyses','إجمالي التحليلات','Nombre total d’analyses','Análisis totales'],
+'Ƙungiyoyi daban-daban':['Different teams','فرق مختلفة','Équipes différentes','Equipos diferentes'],
+'Wasan ƙarshe':['Latest match','آخر مباراة','Dernier match','Último partido'],
+'Ana loda tarihin nazari...':['Loading analysis history...','جارٍ تحميل سجل التحليلات...','Chargement de l’historique...','Cargando historial de análisis...'],
+'Babu tarihin nazari a wannan account tukuna.':['There is no analysis history on this account yet.','لا يوجد سجل تحليلات لهذا الحساب حتى الآن.','Aucun historique d’analyse pour ce compte pour le moment.','Este cuenta aún no tiene historial de análisis.'],
+'Live / Match Statistics':['Live / Match Statistics','إحصاءات مباشرة / المباراة','Statistiques en direct / du match','Estadísticas en directo / del partido'],
+'Head to Head — haduwar baya':['Head to Head — previous meetings','المواجهات المباشرة — اللقاءات السابقة','Face-à-face — confrontations précédentes','Enfrentamientos directos — partidos anteriores'],
+'Ba a samu statistics na wannan wasa ba tukuna. Idan wasa bai fara ba, wannan abu ne na al’ada.':['No statistics are available for this match yet. This is normal if the match has not started.','لا تتوفر إحصاءات لهذه المباراة حتى الآن. وهذا طبيعي إذا لم تبدأ المباراة.','Aucune statistique disponible pour ce match. C’est normal si le match n’a pas commencé.','Aún no hay estadísticas para este partido. Es normal si el partido no ha comenzado.'],
+'Ba a samu tarihin haduwa daga API ba.':['No head-to-head history was returned by the API.','لم تُرجع API سجل مواجهات مباشرة.','L’API n’a renvoyé aucun historique des confrontations.','La API no devolvió historial de enfrentamientos.'],
+'Ba a samu wasa a wannan ranar ba.':['No matches found on this date.','لم يتم العثور على مباريات في هذا التاريخ.','Aucun match trouvé à cette date.','No se encontraron partidos en esta fecha.'],
+'Babu bayanai':['No data','لا توجد بيانات','Aucune donnée','Sin datos'],
+'Ba a samu ba':['Not available','غير متاح','Indisponible','No disponible'],
+'Ba a tantance ba':['Undetermined','غير محدد','Indéterminé','Sin determinar'],
+'Wasannin kai tsaye':['Live matches','المباريات المباشرة','Matchs en direct','Partidos en directo'],
+'Wasannin da ba a fara ba':['Upcoming matches','المباريات القادمة','Matchs à venir','Próximos partidos'],
+'Jimillar wasanni':['Total matches','إجمالي المباريات','Nombre total de matchs','Partidos totales'],
+'Gasa daban-daban':['Different competitions','بطولات مختلفة','Compétitions différentes','Competiciones diferentes'],
+'Wannan bangare yana taƙaita jadawalin wasanni ne kawai. Ba ya ƙirƙirar hasashen 1X2 kafin a yi cikakken nazarin wasa. Zaɓi wasa ka danna Yi nazari domin samun cikakken rahoto.':['This section only summarizes the fixture list. It does not create 1X2 predictions before a full analysis. Select a match and tap Analyze for the full report.','يلخص هذا القسم جدول المباريات فقط. لا ينشئ توقعات 1X2 قبل إجراء تحليل كامل. اختر مباراة واضغط على تحليل للحصول على التقرير الكامل.','Cette section résume uniquement le calendrier. Elle ne crée pas de pronostic 1X2 avant une analyse complète. Sélectionnez un match et appuyez sur Analyser.','Esta sección solo resume el calendario. No genera predicciones 1X2 antes de un análisis completo. Selecciona un partido y pulsa Analizar.'],
+'Wannan wasa ba ya gudana kai tsaye yanzu. Za a kunna Live TV idan an fara wasa.':['This match is not live now. Live TV will be available when the match starts.','هذه المباراة ليست مباشرة الآن. سيتاح البث المباشر عند بدء المباراة.','Ce match n’est pas en direct. Live TV sera disponible au coup d’envoi.','Este partido no está en directo. Live TV estará disponible cuando comience.'],
+'Ba a iya loda Live TV ba: ':['Unable to load Live TV: ','تعذر تحميل البث المباشر: ','Impossible de charger Live TV : ','No se pudo cargar Live TV: '],
+'Wannan player yana amfani da stream na ɓangare na uku. Samuwa, inganci da tallace-tallace suna ƙarƙashin mai samar da stream.':['This player uses a third-party stream. Availability, quality and advertising are controlled by the stream provider.','يستخدم هذا المشغل بثاً من طرف ثالث. يتحكم مزود البث في التوفر والجودة والإعلانات.','Ce lecteur utilise un flux tiers. La disponibilité, la qualité et les publicités dépendent du fournisseur.','Este reproductor utiliza una transmisión de terceros. La disponibilidad, calidad y anuncios dependen del proveedor.'],
+'Ba a samu stream source mai aiki daga SportSRC ba a wannan wasa.':['No active stream source was found for this match on SportSRC.','لم يتم العثور على مصدر بث نشط لهذه المباراة على SportSRC.','Aucune source de diffusion active trouvée pour ce match sur SportSRC.','No se encontró una fuente de transmisión activa para este partido en SportSRC.'],
+'Ba a nuna stream ba ga wannan wasa.':['No stream is listed for this match.','لا يوجد بث مدرج لهذه المباراة.','Aucun flux indiqué pour ce match.','No hay transmisión disponible para este partido.'],
+'An samo amsa daga Sportmonks. Yawan wasanni:':['Sportmonks responded. Number of matches:','استجاب Sportmonks. عدد المباريات:','Réponse de Sportmonks. Nombre de matchs :','Sportmonks respondió. Número de partidos:'],
+'API ta amsa lafiya, amma babu live match a cikin leagues da token ɗinka ke da izini a yanzu. ':'The API responded successfully, but there are no live matches in the leagues currently available to your token. ','استجابت API بنجاح، لكن لا توجد مباريات مباشرة ضمن البطولات المسموح بها لرمزك حالياً. ','L’API a répondu correctement, mais aucun match en direct n’est disponible dans les ligues autorisées par votre jeton. ','La API respondió correctamente, pero no hay partidos en directo en las ligas disponibles para tu token. '
+};
+function localizeText(value){
+ const text=String(value??'');if(!text.trim())return text;
+ for(const [ha,translations] of Object.entries(UI_TEXT)){
+  const candidates=[ha,...translations];
+  if(candidates.includes(text))return language==='ha'?ha:(translations[['en','ar','fr','es'].indexOf(language)]||ha);
+ }
+ return text;
+}
+function localizeTree(root){
+ if(!root)return;
+ const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+ const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+ nodes.forEach(node=>{const next=localizeText(node.nodeValue);if(next!==node.nodeValue)node.nodeValue=next});
+ root.querySelectorAll?.('[placeholder],[title]').forEach(el=>{['placeholder','title'].forEach(attr=>{const v=el.getAttribute(attr);if(v){const n=localizeText(v);if(n!==v)el.setAttribute(attr,n)}})});
+}
+let localizationObserver=null;
+function startLocalizationObserver(){
+ if(localizationObserver||!document.body)return;
+ localizationObserver=new MutationObserver(records=>{
+  records.forEach(record=>{
+   if(record.type==='characterData'){const n=localizeText(record.target.nodeValue);if(n!==record.target.nodeValue)record.target.nodeValue=n}
+   record.addedNodes?.forEach(node=>{if(node.nodeType===Node.TEXT_NODE){const n=localizeText(node.nodeValue);if(n!==node.nodeValue)node.nodeValue=n}else if(node.nodeType===Node.ELEMENT_NODE)localizeTree(node)});
+  });
+ });
+ localizationObserver.observe(document.body,{subtree:true,childList:true,characterData:true});
+}
+
 function applyLanguage(lang){
  language=LANG[lang]?lang:'ha';localStorage.setItem('kmk-language',language);
  document.documentElement.lang=language;document.documentElement.dir=language==='ar'?'rtl':'ltr';
@@ -179,6 +262,7 @@ function applyLanguage(lang){
  const dashboardCard=$('welcome').closest('.card');dashboardCard.querySelector('h1').textContent=tr('dashboard');dashboardCard.querySelector('.alert').textContent=tr('warning');
  const analysisCard=$('matchDate').closest('.card');analysisCard.querySelector('h2').textContent=tr('analysis');analysisCard.querySelector('p').textContent=tr('help');const labels=analysisCard.querySelectorAll('.field label');if(labels[0])labels[0].textContent=tr('date');if(labels[1])labels[1].textContent=tr('league');if(labels[2])labels[2].textContent=tr('select');set('loadFixtures','find');set('analyzeSelected','analyze');
  $('refresh').closest('.card').querySelector('h2').textContent=tr('history');set('refresh','refresh');
+ localizeTree(document.body);startLocalizationObserver();
 }
 const SB_URL='https://gbzgjwinlqwthbekmcsz.supabase.co';
 const SB_KEY='sb_publishable_wnjrSGIj0VPhyACsBQdH6w_XFGjGJ3a';
