@@ -434,6 +434,47 @@ function addAnalysisCard(title, rows){
 }
 function metricValue(v){if(v===null||v===undefined||v==='')return tr('noData');return typeof v==='object'?JSON.stringify(v):String(v)}
 
+function addExactScorePredictionEngine(home,away,goals){
+ const copy={
+  ha:{title:'🎯 AI EXACT SCORE PREDICTION ENGINE',intro:'Yana lissafin yiwuwar exact score daga expected goals da API ta bayar, ta amfani da Poisson model mai ƙididdiga kai tsaye.',best:'Mafi yiwuwar score',prob:'Yiwuwar samfurin',rank:'Sauran sakamakon da suka fi kusa',why:'Dalilin wannan score',homeWin:'Gida ta fi baƙo ƙwallaye',draw:'Ƙungiyoyin sun yi kunnen doki',awayWin:'Baƙo ta fi gida ƙwallaye',low:'Jimillar ƙwallaye kaɗan',high:'Jimillar ƙwallaye masu yawa',note:'Wannan yiwuwar lissafi ce bisa Poisson da expected goals kawai. Ba tabbacin sakamako ba; ba a haɗa rauni, lineup, ko sauyin dabara cikin wannan ƙididdiga kai tsaye ba.',missing:'Ba a samu expected goals masu inganci daga API ba. Ba za mu ƙirƙiri ƙimomi ba.'},
+  en:{title:'🎯 AI EXACT SCORE PREDICTION ENGINE',intro:'Calculates exact-score likelihoods from API-provided expected goals using a deterministic Poisson model.',best:'Most likely score',prob:'Model likelihood',rank:'Other leading scorelines',why:'Why this score',homeWin:'Home side scores more',draw:'Both sides finish level',awayWin:'Away side scores more',low:'Lower total-goal outcome',high:'Higher total-goal outcome',note:'These are model probabilities from expected goals under a Poisson assumption, not guarantees. Injuries, lineups and tactical changes are not directly included in this calculation.',missing:'Valid expected-goal inputs were not returned by the API. No values will be invented.'},
+  ar:{title:'🎯 محرك توقع النتيجة الدقيقة',intro:'يحسب احتمالات النتائج الدقيقة من الأهداف المتوقعة المقدمة من API باستخدام نموذج بواسون.',best:'النتيجة الأكثر احتمالاً',prob:'احتمال النموذج',rank:'النتائج التالية',why:'سبب النتيجة',homeWin:'الفريق المضيف يسجل أكثر',draw:'الفريقان متعادلان',awayWin:'الفريق الضيف يسجل أكثر',low:'إجمالي أهداف أقل',high:'إجمالي أهداف أعلى',note:'هذه احتمالات حسابية وفق نموذج بواسون والأهداف المتوقعة وليست ضماناً. الإصابات والتشكيلات والتغييرات التكتيكية ليست ضمن الحساب مباشرة.',missing:'لم توفر API قيماً صالحة للأهداف المتوقعة. لن يتم اختلاق أي قيم.'},
+  fr:{title:'🎯 MOTEUR DE SCORE EXACT',intro:'Calcule les probabilités de scores exacts à partir des buts attendus fournis par l’API avec un modèle de Poisson déterministe.',best:'Score le plus probable',prob:'Probabilité du modèle',rank:'Autres scores probables',why:'Pourquoi ce score',homeWin:'L’équipe à domicile marque plus',draw:'Les équipes sont à égalité',awayWin:'L’équipe visiteuse marque plus',low:'Total de buts plus faible',high:'Total de buts plus élevé',note:'Probabilités calculées selon une hypothèse de Poisson, sans garantie. Blessures, compositions et changements tactiques ne sont pas directement intégrés.',missing:'Aucune valeur valide de buts attendus fournie par l’API. Aucune valeur ne sera inventée.'},
+  es:{title:'🎯 MOTOR DE PREDICCIÓN DE MARCADOR EXACTO',intro:'Calcula probabilidades de marcadores exactos a partir de los goles esperados de la API mediante un modelo Poisson determinista.',best:'Marcador más probable',prob:'Probabilidad del modelo',rank:'Otros marcadores destacados',why:'Motivo del marcador',homeWin:'El local marca más',draw:'Ambos equipos empatan',awayWin:'El visitante marca más',low:'Menor total de goles',high:'Mayor total de goles',note:'Son probabilidades del modelo Poisson basadas en goles esperados, no garantías. Lesiones, alineaciones y cambios tácticos no se incluyen directamente.',missing:'La API no devolvió valores válidos de goles esperados. No se inventarán valores.'}
+ };
+ const c=copy[language]||copy.ha;
+ const card=document.createElement('section');card.className='analysis-card intel-center';
+ const h=document.createElement('h3');h.textContent=c.title;card.appendChild(h);
+ const intro=document.createElement('p');intro.className='muted';intro.textContent=c.intro;card.appendChild(intro);
+ const read=v=>{if(typeof v==='number'&&Number.isFinite(v))return v;if(typeof v==='string'&&v.trim()!==''&&Number.isFinite(Number(v)))return Number(v);return null};
+ const lh=read(goals?.home),la=read(goals?.away);
+ if(lh===null||la===null||lh<0||la<0||lh>8||la>8){
+  const p=document.createElement('p');p.className='muted';p.textContent=c.missing;card.appendChild(p);$('result').appendChild(card);return;
+ }
+ const factorial=n=>{let v=1;for(let i=2;i<=n;i++)v*=i;return v};
+ const pmf=(lambda,k)=>lambda===0?(k===0?1:0):(Math.exp(-lambda)*Math.pow(lambda,k)/factorial(k));
+ const homeDist=Array.from({length:9},(_,k)=>pmf(lh,k)),awayDist=Array.from({length:9},(_,k)=>pmf(la,k));
+ const totalMass=homeDist.reduce((a,b)=>a+b,0)*awayDist.reduce((a,b)=>a+b,0);
+ const scores=[];
+ for(let hg=0;hg<=8;hg++)for(let ag=0;ag<=8;ag++)scores.push({hg,ag,p:homeDist[hg]*awayDist[ag]/totalMass});
+ scores.sort((a,b)=>b.p-a.p);
+ const best=scores[0],bestLine=document.createElement('div');bestLine.className='power-team';
+ const bestLabel=document.createElement('span');bestLabel.className='power-side-label';bestLabel.textContent=c.best;bestLine.appendChild(bestLabel);
+ const score=document.createElement('b');score.textContent=home+' '+best.hg+' – '+best.ag+' '+away;score.style.fontSize='clamp(20px,4vw,28px)';bestLine.appendChild(score);
+ const chance=document.createElement('span');chance.textContent=c.prob+': '+(best.p*100).toFixed(2)+'%';bestLine.appendChild(chance);card.appendChild(bestLine);
+ const title=document.createElement('h4');title.textContent=c.rank;card.appendChild(title);
+ scores.slice(0,5).forEach((item,index)=>{
+  const row=document.createElement('div');row.className='metric-row';
+  const label=document.createElement('span');label.textContent=(index+1)+'. '+home+' '+item.hg+' – '+item.ag+' '+away;
+  const value=document.createElement('b');value.textContent=(item.p*100).toFixed(2)+'%';row.append(label,value);card.appendChild(row);
+ });
+ const reason=document.createElement('p');reason.className='metric-explain';
+ reason.textContent=c.why+': '+(best.hg>best.ag?c.homeWin:best.hg===best.ag?c.draw:c.awayWin)+'. '+(best.hg+best.ag<=2?c.low:c.high)+'. Expected goals: '+home+' '+lh.toFixed(2)+'; '+away+' '+la.toFixed(2)+'.';
+ card.appendChild(reason);
+ const note=document.createElement('p');note.className='metric-explain';note.textContent=c.note;card.appendChild(note);
+ $('result').appendChild(card);
+}
+
 function addMatchSimulationLab(home,away,goals){
  const card=document.createElement('section');card.className='analysis-card intel-center';
  const heading=document.createElement('h3');heading.textContent='🧪 MATCH SIMULATION LAB';card.appendChild(heading);
@@ -1031,6 +1072,7 @@ function renderAnalysis(home,away,competition,r,details,injuries,fixture){
  const league=document.createElement('p');league.className='muted';league.textContent='Competition: '+(competition||tr('noData'));$('result').appendChild(league);
  addAnalysisCard(tr('prediction'),[[tr('home'),r.home==null?'—':r.home+'%'],[tr('draw'),r.draw==null?'—':r.draw+'%'],[tr('away'),r.away==null?'—':r.away+'%'],[tr('likely'),r.winner]]);
  addAnalysisCard(tr('goals'),[['Gida — '+home,metricValue(r.goals.home)],['Baƙo — '+away,metricValue(r.goals.away)]]);
+ addExactScorePredictionEngine(home,away,r.goals);
  addMatchSimulationLab(home,away,r.goals);
  const goalNote=document.createElement('p');goalNote.className='muted';goalNote.textContent=tr('goalNote');$('result').appendChild(goalNote);
  addAnalysisCard(tr('advice'),[['Shawara',r.advice]]);
