@@ -176,9 +176,9 @@ function applyLanguage(lang){
  const sl=$('signupForm').querySelectorAll('label');sl[0].textContent=tr('full');sl[1].textContent=tr('email');sl[2].textContent=tr('password');$('signupForm').querySelector('button').textContent=tr('create');
  $('app').querySelector('.hero-banner h2').textContent=tr('hero');$('app').querySelector('.hero-banner p').textContent=tr('heroText');
  const chips=$('app').querySelectorAll('.sport-chip');chips[0].innerHTML='<strong>⚽ '+tr('football')+'</strong> · '+tr('active');for(let i=1;i<chips.length;i++)chips[i].textContent=chips[i].textContent.split('·')[0].trim()+' · '+tr('coming');
- const cards=$('app').querySelectorAll('.card');cards[0].querySelector('h1').textContent=tr('dashboard');cards[0].querySelector('.alert').textContent=tr('warning');
- cards[1].querySelector('h2').textContent=tr('analysis');cards[1].querySelector('p').textContent=tr('help');const labels=cards[1].querySelectorAll('.field label');labels[0].textContent=tr('date');labels[1].textContent=tr('league');labels[2].textContent=tr('select');set('loadFixtures','find');set('analyzeSelected','analyze');
- cards[2].querySelector('h2').textContent=tr('history');set('refresh','refresh');
+ const dashboardCard=$('welcome').closest('.card');dashboardCard.querySelector('h1').textContent=tr('dashboard');dashboardCard.querySelector('.alert').textContent=tr('warning');
+ const analysisCard=$('matchDate').closest('.card');analysisCard.querySelector('h2').textContent=tr('analysis');analysisCard.querySelector('p').textContent=tr('help');const labels=analysisCard.querySelectorAll('.field label');if(labels[0])labels[0].textContent=tr('date');if(labels[1])labels[1].textContent=tr('league');if(labels[2])labels[2].textContent=tr('select');set('loadFixtures','find');set('analyzeSelected','analyze');
+ $('refresh').closest('.card').querySelector('h2').textContent=tr('history');set('refresh','refresh');
 }
 const SB_URL='https://gbzgjwinlqwthbekmcsz.supabase.co';
 const SB_KEY='sb_publishable_wnjrSGIj0VPhyACsBQdH6w_XFGjGJ3a';
@@ -671,7 +671,8 @@ function startSportSRCAuto(){
  refreshSportSRCLive();
  sportsrcAutoTimer=setInterval(refreshSportSRCLive,120000);
 }
-\nfunction renderSportmonksLive(data){
+
+function renderSportmonksLive(data){
  const panel=$('sportmonksLivePanel');panel.replaceChildren();
  const head=document.createElement('section');head.className='analysis-card intel-center';
  const h=document.createElement('h3');h.textContent='🟢 SPORTMONKS LIVE FEED';head.append(h);
