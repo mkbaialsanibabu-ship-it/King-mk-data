@@ -77,6 +77,7 @@ button:active{transform:scale(.98)}
 @keyframes livePulse{50%{opacity:.3;transform:scale(.8)}}
 .live-tv-score{font-size:clamp(17px,4vw,25px);font-weight:950;color:#ffe39b;text-align:center}
 .live-tv-score small{font-size:11px;color:#b9c9dd;display:block;font-weight:600}
+.live-momentum-chart{margin-top:13px;border:1px solid rgba(239,196,91,.4);border-radius:13px;padding:12px;background:rgba(2,12,27,.7)}.live-momentum-chart h3{margin:0 0 5px;color:#f4d27c}.live-momentum-chart svg{display:block;width:100%;height:auto;min-height:145px}.momentum-legend{display:flex;gap:15px;flex-wrap:wrap;font-size:11px;color:#d7e2f0}.momentum-legend b{color:#f4d27c}.momentum-legend .away{color:#70c8ff}.momentum-caption{font-size:11px;color:#aebed1;margin:7px 0 0;line-height:1.5}
 .live-tv-clock{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 13px;padding:11px;border:1px solid rgba(239,196,91,.42);border-radius:12px;background:rgba(1,9,22,.72);text-align:center}.live-tv-clock>div{min-width:0}.live-tv-clock span{display:block;font-size:9px;letter-spacing:1px;color:#aebed1;font-weight:800}.live-tv-clock strong{display:block;margin-top:5px;color:#ffdf91;font-size:clamp(15px,3.8vw,22px);font-variant-numeric:tabular-nums}.live-tv-clock #liveTvMinute{font-size:clamp(23px,6vw,34px);color:#fff0bf}@media(max-width:420px){.live-tv-clock{gap:4px;padding:8px}.live-tv-clock span{font-size:8px}}
 .live-pitch{position:relative;width:100%;aspect-ratio:16/9;min-height:220px;max-height:480px;border:2px solid rgba(235,245,232,.82);border-radius:9px;overflow:hidden;background:repeating-linear-gradient(90deg,#17613d 0%,#17613d 12.5%,#1b7045 12.5%,#1b7045 25%);box-shadow:inset 0 0 35px #001b0d}
 .live-pitch:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 49.7%,#d8efdb 49.7%,#d8efdb 50.3%,transparent 50.3%);pointer-events:none}
@@ -1231,6 +1232,35 @@ function startLiveTvAuto(f){
   loadLiveTv(selected,true);
  },30000);
 }
+const liveMomentumHistory=new Map();
+function renderLiveMomentum(f,data,container){
+ const fixtureId=String(f?.fixture?.id||'');
+ const pressure=data?.pressure;
+ const card=document.createElement("section");card.className="live-momentum-chart";
+ const title=document.createElement("h3");title.textContent="📈 LIVE MATCH MOMENTUM";card.appendChild(title);
+ const caption=document.createElement("p");caption.className="momentum-caption";
+ if(!pressure||!Number.isFinite(Number(pressure.home))||!Number.isFinite(Number(pressure.away))){caption.textContent="Ba a samu isassun live shots/corners statistics domin gina momentum graph a yanzu ba. Za a nuna shi idan bayanai sun samu.";card.appendChild(caption);container.appendChild(card);return}
+ let history=liveMomentumHistory.get(fixtureId);if(!history){history=[];liveMomentumHistory.set(fixtureId,history)}
+ const home=Number(pressure.home),away=Number(pressure.away),now=Date.now();
+ const last=history[history.length-1];
+ if(!last||now-last.time>=25000){history.push({time:now,home,away,minute:Number(f.fixture?.status?.elapsed)||0});if(history.length>12)history.shift()}
+ const max=Math.max(10,...history.flatMap(p=>[p.home,p.away]))*1.15;
+ const W=600,H=210,left=42,right=14,top=18,bottom=30,innerW=W-left-right,innerH=H-top-bottom;
+ const x=i=>left+(history.length<=1?innerW/2:i*innerW/(history.length-1));
+ const y=v=>top+innerH-(v/max)*innerH;
+ const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 "+W+" "+H);svg.setAttribute("role","img");svg.setAttribute("aria-label","Live pressure trend for home and away teams");
+ [0,.5,1].forEach(frac=>{const yy=top+innerH*frac;const line=document.createElementNS(svg.namespaceURI,"line");line.setAttribute("x1",left);line.setAttribute("x2",W-right);line.setAttribute("y1",yy);line.setAttribute("y2",yy);line.setAttribute("stroke","#607086");line.setAttribute("stroke-opacity",".35");svg.appendChild(line)});
+ const makeLine=(key,color)=>{const line=document.createElementNS(svg.namespaceURI,"polyline");line.setAttribute("fill","none");line.setAttribute("stroke",color);line.setAttribute("stroke-width","4");line.setAttribute("stroke-linecap","round");line.setAttribute("stroke-linejoin","round");line.setAttribute("points",history.map((p,i)=>x(i)+","+y(p[key])).join(" "));svg.appendChild(line);history.forEach((p,i)=>{const dot=document.createElementNS(svg.namespaceURI,"circle");dot.setAttribute("cx",x(i));dot.setAttribute("cy",y(p[key]));dot.setAttribute("r","4");dot.setAttribute("fill",color);svg.appendChild(dot)})};
+ makeLine("home","#f4c65e");makeLine("away","#70c8ff");
+ const axis=document.createElementNS(svg.namespaceURI,"text");axis.setAttribute("x","5");axis.setAttribute("y","15");axis.setAttribute("fill","#aebed1");axis.setAttribute("font-size","10");axis.textContent="PRESSURE";svg.appendChild(axis);
+ const first=history[0],lastPoint=history[history.length-1];
+ const legend=document.createElement("div");legend.className="momentum-legend";
+ const hName=f.teams?.home?.name||"Home",aName=f.teams?.away?.name||"Away";
+ const h=document.createElement("span");h.innerHTML="● ";h.style.color="#f4c65e";h.append(document.createTextNode(hName+" "+lastPoint.home));
+ const a=document.createElement("span");a.innerHTML="● ";a.style.color="#70c8ff";a.append(document.createTextNode(aName+" "+lastPoint.away));legend.append(h,a);
+ caption.textContent="An tattara "+history.length+" live samples a wannan zaman, ana sabuntawa kusan kowane sakan 30. Lissafin matsin kai hari ya dogara da shots, shots on target da corners; ba official momentum metric ba, kuma yana farawa daga lokacin da aka buɗe Live TV.";
+ card.append(svg,legend,caption);container.appendChild(card);
+}
 function drawLiveTv(f,data){
  setLiveTvClock(f);
  const home=f.teams?.home?.name||'Gida',away=f.teams?.away?.name||'Baƙo',score=f.goals||{};
@@ -1266,7 +1296,7 @@ function drawLiveTv(f,data){
  const radar=$('liveRadarPanel');radar.replaceChildren();const card=document.createElement('section');card.className='analysis-card intel-center';const h=document.createElement('h3');h.textContent='📡 LIVE MATCH TURNING POINT RADAR';card.appendChild(h);
  const note=document.createElement('p');note.className='muted';note.textContent='Live data daga API-Football. Pressure indicator lissafi ne daga shots, shots on target da corners; ba official momentum metric ba.';card.appendChild(note);
  const grid=document.createElement('div');grid.className='intel-grid';(data.teams||[]).forEach(t=>{const box=document.createElement('div');box.className='intel-item';const b=document.createElement('b');b.textContent=t.team;const s=document.createElement('span');s.textContent='Shots: '+(t.shots??'—')+' · On target: '+(t.onTarget??'—')+' · Corners: '+(t.corners??'—')+' · Possession: '+(t.possession??'—');box.append(b,s);grid.appendChild(box)});
- if(data.pressure){const p=document.createElement('div');p.className='status';p.textContent='Attack pressure indicator: '+data.pressure.home+' vs '+data.pressure.away+' — '+(data.pressure.leader==='Even'?'Daidaito':data.pressure.leader+' ne ke gaba')+'.';card.appendChild(p)}card.appendChild(grid);radar.appendChild(card);
+ if(data.pressure){const p=document.createElement('div');p.className='status';p.textContent='Attack pressure indicator: '+data.pressure.home+' vs '+data.pressure.away+' — '+(data.pressure.leader==='Even'?'Daidaito':data.pressure.leader+' ne ke gaba')+'.';card.appendChild(p)}card.appendChild(grid);radar.appendChild(card);renderLiveMomentum(f,data,radar);
 }
 async function loadLiveTv(f,silent=false){
  if(!f||!isFixtureLive(f)){stopLiveTvPolling();$('liveTvInfo').textContent='Wannan wasa ba ya gudana kai tsaye yanzu. Za a kunna Live TV idan an fara wasa.';return}
