@@ -886,6 +886,47 @@ async function addTeamPerformanceHistory(home,away,homeId,awayId){
  grid.appendChild(render(home,homeId,jobs[0]));grid.appendChild(render(away,awayId,jobs[1]));
  card.appendChild(grid);
  const note=document.createElement('p');note.className='metric-explain';note.textContent=c.note+' · API-Football · Bayanai na iya bambanta bisa gasar da coverage.';card.appendChild(note);
+
+ // HOME & AWAY SPECIALIST ANALYZER — venue-specific results from the same history response.
+ const venueCopy={
+  ha:{title:'🏟️ HOME & AWAY SPECIALIST ANALYZER',home:'Ƙarfin gida',away:'Ƙarfin baƙo',sample:'Wasannin da aka samu',wins:'Nasara',draws:'Canjaras',losses:'Rashin nasara',gf:'An ci',ga:'An zura',avg:'Matsakaicin ƙwallaye',cs:'Clean sheets',btts:'BTTS',small:'Ƙaramin samfurin wasa ne; a fassara kididdigar da taka-tsantsan.',none:'Ba a samu isassun bayanan wannan fili ba.'},
+  en:{title:'🏟️ HOME & AWAY SPECIALIST ANALYZER',home:'Home venue record',away:'Away venue record',sample:'Matches in sample',wins:'Wins',draws:'Draws',losses:'Losses',gf:'Goals scored',ga:'Goals conceded',avg:'Goals per match',cs:'Clean sheets',btts:'BTTS',small:'Small sample size; interpret these figures cautiously.',none:'Not enough venue-specific match data was returned.'},
+  ar:{title:'🏟️ محلل أداء الأرض وخارجها',home:'أداء الفريق على أرضه',away:'أداء الفريق خارج أرضه',sample:'المباريات المتاحة',wins:'فوز',draws:'تعادل',losses:'خسارة',gf:'أهداف مسجلة',ga:'أهداف مستقبلة',avg:'الأهداف لكل مباراة',cs:'شباك نظيفة',btts:'سجل الفريقان',small:'العينة صغيرة؛ يرجى تفسير الأرقام بحذر.',none:'لا تتوفر بيانات كافية لهذا الملعب.'},
+  fr:{title:'🏟️ ANALYSEUR DOMICILE / EXTÉRIEUR',home:'Bilan à domicile',away:'Bilan à l’extérieur',sample:'Matchs disponibles',wins:'Victoires',draws:'Nuls',losses:'Défaites',gf:'Buts marqués',ga:'Buts encaissés',avg:'Buts par match',cs:'Clean sheets',btts:'Les deux équipes marquent',small:'Échantillon limité ; interpréter avec prudence.',none:'Données insuffisantes pour ce contexte.'},
+  es:{title:'🏟️ ANALIZADOR LOCAL / VISITANTE',home:'Rendimiento como local',away:'Rendimiento como visitante',sample:'Partidos disponibles',wins:'Victorias',draws:'Empates',losses:'Derrotas',gf:'Goles a favor',ga:'Goles en contra',avg:'Goles por partido',cs:'Porterías a cero',btts:'Ambos marcan',small:'Muestra pequeña; interpreta estos datos con cautela.',none:'No hay suficientes datos específicos de localía.'}
+ };
+ const vc=venueCopy[language]||venueCopy.ha;
+ const venue=document.createElement('section');venue.className='analysis-card intel-center';
+ const vh=document.createElement('h3');vh.textContent=vc.title;venue.appendChild(vh);
+ const venueGrid=document.createElement('div');venueGrid.className='power-duel';
+ const addVenuePanel=(teamName,teamId,requiredVenue,heading,source)=>{
+  const p=document.createElement('div');p.className='power-team';
+  const label=document.createElement('span');label.className='power-side-label';label.textContent=heading;p.appendChild(label);
+  const name=document.createElement('b');name.textContent=teamName;p.appendChild(name);
+  const all=Array.isArray(source?.matches)?source.matches:[];
+  const selected=all.filter(m=>{
+   const isHome=Number(m.teams?.home?.id)===Number(teamId);
+   return requiredVenue==='home'?isHome:!isHome;
+  }).filter(m=>m.goals?.home!=null&&m.goals?.away!=null);
+  if(!selected.length){const empty=document.createElement('span');empty.textContent=vc.none;p.appendChild(empty);venueGrid.appendChild(p);return}
+  let w=0,d=0,l=0,scored=0,conceded=0,clean=0,btts=0;
+  selected.forEach(m=>{
+   const isHome=Number(m.teams?.home?.id)===Number(teamId);
+   const own=Number(isHome?m.goals.home:m.goals.away),opp=Number(isHome?m.goals.away:m.goals.home);
+   scored+=own;conceded+=opp;if(own>opp)w++;else if(own===opp)d++;else l++;
+   if(opp===0)clean++;if(own>0&&opp>0)btts++;
+  });
+  const statgrid=document.createElement('div');statgrid.className='intel-grid';
+  [[selected.length,vc.sample],[w,vc.wins],[d,vc.draws],[l,vc.losses],[scored,vc.gf],[conceded,vc.ga],[(scored/selected.length).toFixed(2),vc.avg],[clean,vc.cs],[Math.round(btts/selected.length*100)+'%',vc.btts]].forEach(([v,t])=>{
+   const item=document.createElement('div');item.className='intel-item';const b=document.createElement('b');b.textContent=String(v);const span=document.createElement('span');span.textContent=t;item.append(b,span);statgrid.appendChild(item);
+  });
+  p.appendChild(statgrid);venueGrid.appendChild(p);
+ };
+ addVenuePanel(home,homeId,'home',vc.home,jobs[0]?.status==='fulfilled'?jobs[0].value:null);
+ addVenuePanel(away,awayId,'away',vc.away,jobs[1]?.status==='fulfilled'?jobs[1].value:null);
+ venue.appendChild(venueGrid);
+ const caveat=document.createElement('p');caveat.className='metric-explain';caveat.textContent=vc.small+' · '+vc.sample+': bayanan da aka samu cikin tarihin wasanni na ƙarshe kawai. Ba garantin sakamako ba.';venue.appendChild(caveat);
+ $('result').appendChild(venue);
  $('result').appendChild(card);
 }
 
