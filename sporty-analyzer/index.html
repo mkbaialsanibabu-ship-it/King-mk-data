@@ -974,6 +974,51 @@ async function addTeamPerformanceHistory(home,away,homeId,awayId){
  tactical.appendChild(signalGrid);
  const tacticalNote=document.createElement('p');tacticalNote.className='metric-explain';tacticalNote.textContent=tc.caution;tactical.appendChild(tacticalNote);
  $('result').appendChild(tactical);
+
+ // AI MATCH STRATEGY BUILDER — suggestions inferred only from recent venue-specific results.
+ const strategyCopy={
+  ha:{title:'♟️ AI MATCH STRATEGY BUILDER',intro:'Shawarwari ne na dabara bisa tarihin sakamako a gida da waje. Ba umarnin koci ko nazarin bidiyon wasa ba.',home:'Shirin ƙungiyar gida',away:'Shirin ƙungiyar baƙo',press:'Matsa lamba da wuri',patient:'Yi haƙuri wajen gina hari',protect:'Kare tsakiyar fili da rage haɗari',create:'Mayar da hankali kan ƙirƙirar damarmaki',setpiece:'Yi amfani da bugun kusurwa da bugun daga kai tsaye',caution:'Shawarwari na ƙididdiga ne kawai. Ba a tantance tsarin wasa, gefen fili, ko ’yan wasan da suka fi dacewa ba.'},
+  en:{title:'♟️ AI MATCH STRATEGY BUILDER',intro:'Practical ideas inferred from recent home/away results. These are not coaching instructions or video-based tactical analysis.',home:'Home team game plan',away:'Away team game plan',press:'Apply pressure early',patient:'Build attacks patiently',protect:'Protect central areas and manage risk',create:'Prioritise chance creation',setpiece:'Look for set-piece opportunities',caution:'These are statistical suggestions only. Formation, pitch zones and player-specific suitability have not been assessed.'},
+  ar:{title:'♟️ منشئ استراتيجية المباراة',intro:'أفكار مستنتجة من النتائج الأخيرة على الأرض وخارجها. ليست تعليمات تدريبية أو تحليلاً تكتيكياً بالفيديو.',home:'خطة صاحب الأرض',away:'خطة الفريق الضيف',press:'الضغط مبكراً',patient:'بناء الهجمات بصبر',protect:'حماية العمق وتقليل المخاطر',create:'التركيز على صناعة الفرص',setpiece:'استغلال الكرات الثابتة',caution:'هذه اقتراحات إحصائية فقط. لم يتم تقييم التشكيل أو مناطق الملعب أو ملاءمة اللاعبين.'},
+  fr:{title:'♟️ CONSTRUCTEUR DE STRATÉGIE',intro:'Pistes déduites des résultats récents à domicile et à l’extérieur. Ce ne sont pas des consignes d’entraîneur ni une analyse vidéo.',home:'Plan de l’équipe à domicile',away:'Plan de l’équipe visiteuse',press:'Mettre la pression tôt',patient:'Construire les attaques avec patience',protect:'Protéger l’axe et limiter les risques',create:'Prioriser la création d’occasions',setpiece:'Rechercher les coups de pied arrêtés',caution:'Suggestions statistiques uniquement. La formation, les zones du terrain et l’adéquation des joueurs ne sont pas évaluées.'},
+  es:{title:'♟️ GENERADOR DE ESTRATEGIA',intro:'Ideas inferidas de resultados recientes como local y visitante. No son instrucciones de entrenador ni análisis táctico en vídeo.',home:'Plan del equipo local',away:'Plan del visitante',press:'Presionar desde el inicio',patient:'Construir ataques con paciencia',protect:'Proteger el centro y reducir riesgos',create:'Priorizar la creación de ocasiones',setpiece:'Buscar oportunidades a balón parado',caution:'Son sugerencias estadísticas. No se han evaluado la formación, las zonas del campo ni la idoneidad de jugadores.'}
+ };
+ const sc=strategyCopy[language]||strategyCopy.ha;
+ const strategy=document.createElement('section');strategy.className='analysis-card intel-center';
+ const sh=document.createElement('h3');sh.textContent=sc.title;strategy.appendChild(sh);
+ const si=document.createElement('p');si.className='muted';si.textContent=sc.intro;strategy.appendChild(si);
+ const strategyGrid=document.createElement('div');strategyGrid.className='power-duel';
+ const venueStats=(id,source,venueType)=>{
+  const all=Array.isArray(source?.matches)?source.matches:[];
+  const ms=all.filter(m=>{const homeSide=Number(m.teams?.home?.id)===Number(id);return venueType==='home'?homeSide:!homeSide}).filter(m=>m.goals?.home!=null&&m.goals?.away!=null);
+  if(!ms.length)return null;
+  let scored=0,conceded=0,failed=0,concededTwo=0;
+  ms.forEach(m=>{const homeSide=Number(m.teams?.home?.id)===Number(id);const gf=Number(homeSide?m.goals.home:m.goals.away),ga=Number(homeSide?m.goals.away:m.goals.home);scored+=gf;conceded+=ga;if(gf===0)failed++;if(ga>=2)concededTwo++});
+  return {n:ms.length,scored:scored/ms.length,conceded:conceded/ms.length,failed:failed/ms.length,concededTwo:concededTwo/ms.length};
+ };
+ const homeVenue=venueStats(homeId,jobs[0]?.status==='fulfilled'?jobs[0].value:null,'home');
+ const awayVenue=venueStats(awayId,jobs[1]?.status==='fulfilled'?jobs[1].value:null,'away');
+ const addPlan=(teamName,heading,own,opponent)=>{
+  const panel=document.createElement('div');panel.className='power-team';
+  const label=document.createElement('span');label.className='power-side-label';label.textContent=heading;panel.appendChild(label);
+  const name=document.createElement('b');name.textContent=teamName;panel.appendChild(name);
+  const ideas=[];
+  if(opponent&&opponent.conceded>=1.5)ideas.push(sc.press);
+  else if(opponent&&opponent.concededTwo>=.35)ideas.push(sc.create);
+  else ideas.push(sc.patient);
+  if(own&&own.scored<1)ideas.push(sc.create);
+  if(opponent&&opponent.failed>=.35)ideas.push(sc.protect);
+  if(own&&own.scored<1.1)ideas.push(sc.setpiece);
+  if(!own&&!opponent)ideas.push(sc.patient);
+  [...new Set(ideas)].forEach((idea,index)=>{const row=document.createElement('div');row.className='metric-row';const bullet=document.createElement('span');bullet.textContent=(index+1)+'. '+idea;row.appendChild(bullet);panel.appendChild(row)});
+  const basis=document.createElement('p');basis.className='metric-explain';basis.textContent=own?'Based on '+own.n+' venue-specific matches'+(opponent?'; opponent sample: '+opponent.n:'')+'.':'No reliable venue-specific sample; generic low-confidence ideas only.';panel.appendChild(basis);
+  strategyGrid.appendChild(panel);
+ };
+ addPlan(home,sc.home,homeVenue,awayVenue);
+ addPlan(away,sc.away,awayVenue,homeVenue);
+ strategy.appendChild(strategyGrid);
+ const strategyCaution=document.createElement('p');strategyCaution.className='metric-explain';strategyCaution.textContent=sc.caution;strategy.appendChild(strategyCaution);
+ $('result').appendChild(strategy);
  $('result').appendChild(card);
 }
 
