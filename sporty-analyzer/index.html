@@ -1099,11 +1099,39 @@ $('previewSelected').onclick=async()=>{
   const card=document.createElement('section');card.className='analysis-card intel-center';
   const title=document.createElement('h3');title.textContent='🆓 FREE MATCH PREVIEW — '+f.teams.home.name+' vs '+f.teams.away.name;card.appendChild(title);
   const note=document.createElement('p');note.className='muted';note.textContent='Wannan dubawa kyauta ce; ba a cire credits ba. Statistics na yanzu na iya zama babu idan ba a fara wasa ba.';card.appendChild(note);
-  const h2h=document.createElement('div');h2h.className='analysis-card';const ht=document.createElement('h3');ht.textContent='Head to Head — haduwar baya';h2h.appendChild(ht);
   const meetings=data.h2h?.response||[];
-  if(meetings.length){meetings.slice(0,5).forEach(m=>{const p=document.createElement('p');p.className='metric-row';const date=m.fixture?.date?new Date(m.fixture.date).toLocaleDateString():'Rana ba a samu ba';p.textContent=date+' · '+(m.teams?.home?.name||'Gida')+' '+(m.goals?.home??'—')+' - '+(m.goals?.away??'—')+' '+(m.teams?.away?.name||'Baƙo');h2h.appendChild(p)})}
-  else{const p=document.createElement('p');p.className='muted';p.textContent='Ba a samu tarihin haduwa daga API ba.';h2h.appendChild(p)}
-  card.appendChild(h2h);
+  const lang=language||'ha';
+  const hcopy={
+   ha:{title:'🧠 HEAD-TO-HEAD DEEP ANALYZER',sub:'Zurfin kididdigar haduwar ƙungiyoyin biyu daga wasanni har zuwa 10 da aka samu.',matches:'Wasannin da aka samu',hw:'Nasaran',dr:' kunnen doki',aw:'Nasarar',avg:'Matsakaicin ƙwallaye a wasa',btts:'Duka sun zura (BTTS)',o15:'Over 1.5',o25:'Over 2.5',cs:'Wasannin clean sheet',history:'Tarihin haduwa',none:'Ba a samu isasshen tarihin haduwa ba domin ƙididdiga.',caveat:'Wannan kididdiga ce ta wasannin baya kawai; ba ta tabbatar da sakamakon wasa na gaba ba.',home:'Nasaran Gida',away:'Nasaran Baƙo'},
+   en:{title:'🧠 HEAD-TO-HEAD DEEP ANALYZER',sub:'Deep historical breakdown using up to 10 available meetings between these teams.',matches:'Matches found',hw:'Home-team wins',dr:'Draws',aw:'Away-team wins',avg:'Average total goals per match',btts:'Both teams scored (BTTS)',o15:'Over 1.5 goals',o25:'Over 2.5 goals',cs:'Clean-sheet matches',history:'Meeting history',none:'Not enough head-to-head history was returned for reliable metrics.',caveat:'Historical statistics only; they do not guarantee the next match result.',home:'Home wins',away:'Away wins'},
+   ar:{title:'🧠 محلل المواجهات المباشرة المتقدم',sub:'تحليل تاريخي لما يصل إلى 10 مواجهات متاحة بين الفريقين.',matches:'المباريات المتاحة',hw:'انتصارات صاحب الأرض',dr:'تعادلات',aw:'انتصارات الضيف',avg:'متوسط الأهداف في المباراة',btts:'سجل الفريقان',o15:'أكثر من 1.5 هدف',o25:'أكثر من 2.5 هدف',cs:'مباريات بشباك نظيفة',history:'سجل المواجهات',none:'لا تتوفر مواجهات كافية لحساب المؤشرات.',caveat:'إحصاءات تاريخية فقط ولا تضمن نتيجة المباراة القادمة.',home:'فوز صاحب الأرض',away:'فوز الضيف'},
+   fr:{title:'🧠 ANALYSEUR DIRECT APPROFONDI',sub:'Analyse historique basée sur un maximum de 10 confrontations disponibles.',matches:'Matchs trouvés',hw:'Victoires domicile',dr:'Nuls',aw:'Victoires extérieur',avg:'Moyenne de buts par match',btts:'Les deux équipes marquent',o15:'Plus de 1,5 but',o25:'Plus de 2,5 buts',cs:'Matchs sans encaisser',history:'Historique',none:'Historique insuffisant pour calculer des indicateurs fiables.',caveat:'Statistiques historiques uniquement ; elles ne garantissent pas le prochain résultat.',home:'Victoires domicile',away:'Victoires extérieur'},
+   es:{title:'🧠 ANALIZADOR PROFUNDO DE ENFRENTAMIENTOS',sub:'Análisis histórico de hasta 10 enfrentamientos disponibles entre ambos equipos.',matches:'Partidos encontrados',hw:'Victorias local',dr:'Empates',aw:'Victorias visitante',avg:'Promedio de goles por partido',btts:'Ambos equipos marcaron',o15:'Más de 1,5 goles',o25:'Más de 2,5 goles',cs:'Partidos con portería a cero',history:'Historial',none:'No hay suficientes enfrentamientos para calcular métricas fiables.',caveat:'Solo estadísticas históricas; no garantizan el resultado del próximo partido.',home:'Victorias local',away:'Victorias visitante'}
+  };
+  const c=hcopy[lang]||hcopy.ha;
+  const deep=document.createElement('section');deep.className='analysis-card';
+  const dh=document.createElement('h3');dh.textContent=c.title;deep.appendChild(dh);
+  const ds=document.createElement('p');ds.className='muted';ds.textContent=c.sub;deep.appendChild(ds);
+  const valid=meetings.filter(m=>Number.isFinite(Number(m.goals?.home))&&Number.isFinite(Number(m.goals?.away))&&m.goals?.home!==null&&m.goals?.away!==null);
+  if(valid.length){
+   const homeId=Number(f.teams.home.id),awayId=Number(f.teams.away.id);
+   let homeWins=0,awayWins=0,draws=0,btts=0,o15=0,o25=0,clean=0,totalGoals=0;
+   valid.forEach(m=>{
+    const hg=Number(m.goals.home),ag=Number(m.goals.away),hid=Number(m.teams?.home?.id),aid=Number(m.teams?.away?.id);
+    const homeScore=hid===homeId?hg:ag,awayScore=aid===awayId?ag:hg;
+    if(homeScore>awayScore)homeWins++;else if(homeScore<awayScore)awayWins++;else draws++;
+    if(hg>0&&ag>0)btts++;if(hg+ag>1)o15++;if(hg+ag>2)o25++;if(hg===0||ag===0)clean++;totalGoals+=hg+ag;
+   });
+   const metrics=[[c.matches,String(valid.length)+' / 10'],[c.hw,String(homeWins)],[c.dr,String(draws)],[c.aw,String(awayWins)],[c.avg,(totalGoals/valid.length).toFixed(2)],[c.btts,Math.round(btts/valid.length*100)+'%'],[c.o15,Math.round(o15/valid.length*100)+'%'],[c.o25,Math.round(o25/valid.length*100)+'%'],[c.cs,String(clean)]];
+   const grid=document.createElement('div');grid.className='stats-grid';
+   metrics.forEach(([label,value])=>{const box=document.createElement('div');box.className='stat';const b=document.createElement('b');b.textContent=value;const t=document.createElement('span');t.textContent=label;box.append(b,t);grid.appendChild(box)});
+   deep.appendChild(grid);
+  }else{const p=document.createElement('p');p.className='muted';p.textContent=c.none;deep.appendChild(p)}
+  const hist=document.createElement('div');hist.className='analysis-card';const ht=document.createElement('h4');ht.textContent=c.history;hist.appendChild(ht);
+  if(meetings.length){meetings.slice(0,10).forEach(m=>{const p=document.createElement('p');p.className='metric-row';const date=m.fixture?.date?new Date(m.fixture.date).toLocaleDateString():'—';p.textContent=date+' · '+(m.teams?.home?.name||'Home')+' '+(m.goals?.home??'—')+' - '+(m.goals?.away??'—')+' '+(m.teams?.away?.name||'Away');hist.appendChild(p)})}else{const p=document.createElement('p');p.className='muted';p.textContent=c.none;hist.appendChild(p)}
+  deep.appendChild(hist);
+  const caution=document.createElement('p');caution.className='metric-explain';caution.textContent=c.caveat;deep.appendChild(caution);
+  card.appendChild(deep);
   const statsCard=document.createElement('div');statsCard.className='analysis-card';const st=document.createElement('h3');st.textContent='Live / Match Statistics';statsCard.appendChild(st);
   const teams=data.statistics?.response||[];
   if(teams.length>=2){const homeStats=teams[0]?.statistics||[],awayStats=teams[1]?.statistics||[];const wanted=['Ball Possession','Total Shots','Shots on Goal','Corner Kicks','Fouls','Yellow Cards','Red Cards','Goalkeeper Saves'];wanted.forEach(label=>{const hv=homeStats.find(x=>x.type===label)?.value,av=awayStats.find(x=>x.type===label)?.value;if(hv!=null||av!=null){const row=document.createElement('div');row.className='metric-row';const l=document.createElement('span');l.textContent=label;const v=document.createElement('b');v.textContent=String(hv??'—')+'  |  '+String(av??'—');row.append(l,v);statsCard.appendChild(row)}})}
