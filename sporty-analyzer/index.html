@@ -927,6 +927,53 @@ async function addTeamPerformanceHistory(home,away,homeId,awayId){
  venue.appendChild(venueGrid);
  const caveat=document.createElement('p');caveat.className='metric-explain';caveat.textContent=vc.small+' · '+vc.sample+': bayanan da aka samu cikin tarihin wasanni na ƙarshe kawai. Ba garantin sakamako ba.';venue.appendChild(caveat);
  $('result').appendChild(venue);
+
+ // AI TACTICAL WEAKNESS DETECTOR: transparent rules from available recent results.
+ const tacticalCopy={
+  ha:{title:'🛡️ AI TACTICAL WEAKNESS DETECTOR',intro:'Alamomin rauni daga sakamakon baya da ƙwallaye. Waɗannan alamomi ne na kididdiga, ba cikakken nazarin bidiyon dabara ba.',home:'Ƙungiyar gida',away:'Ƙungiyar baƙo',attack:'Raunin kai hari',defence:'Raunin tsaro',consistency:'Rashin daidaito',opportunity:'Damar da abokiyar hamayya za ta iya dubawa',none:'Ba a samu isassun wasannin da aka kammala domin gano alamu ba.',caution:'An gina waɗannan alamu ne daga sakamakon wasanni kawai. Ba a samu tracking na ’yan wasa ko cikakken tactical video data ba.'},
+  en:{title:'🛡️ AI TACTICAL WEAKNESS DETECTOR',intro:'Evidence-based signals from recent results and goals. These are statistical indicators, not a full video-tactical assessment.',home:'Home team',away:'Away team',attack:'Attacking concern',defence:'Defensive concern',consistency:'Consistency concern',opportunity:'What the opponent may look to exploit',none:'Not enough completed matches were returned to identify reliable signals.',caution:'Signals are derived from results only. Player tracking and full tactical video data are not available here.'},
+  ar:{title:'🛡️ كاشف نقاط الضعف التكتيكية',intro:'مؤشرات مستندة إلى النتائج والأهداف الأخيرة. هذه إشارات إحصائية وليست تحليلاً كاملاً للفيديو التكتيكي.',home:'الفريق المضيف',away:'الفريق الضيف',attack:'ملاحظة هجومية',defence:'ملاحظة دفاعية',consistency:'ملاحظة حول الثبات',opportunity:'ما قد يحاول الخصم استغلاله',none:'لا توجد مباريات مكتملة كافية لاستخراج مؤشرات موثوقة.',caution:'المؤشرات مبنية على النتائج فقط. لا تتوفر هنا بيانات تتبع اللاعبين أو تحليل فيديو تكتيكي كامل.'},
+  fr:{title:'🛡️ DÉTECTEUR DE FAIBLESSES TACTIQUES',intro:'Signaux fondés sur les résultats récents et les buts. Ce sont des indicateurs statistiques, pas une analyse vidéo tactique complète.',home:'Équipe à domicile',away:'Équipe à l’extérieur',attack:'Point d’attention offensif',defence:'Point d’attention défensif',consistency:'Régularité',opportunity:'Ce que l’adversaire pourrait chercher à exploiter',none:'Pas assez de matchs terminés pour identifier des signaux fiables.',caution:'Les signaux reposent uniquement sur les résultats. Le suivi des joueurs et l’analyse vidéo tactique complète ne sont pas disponibles.'},
+  es:{title:'🛡️ DETECTOR DE DEBILIDADES TÁCTICAS',intro:'Señales basadas en resultados recientes y goles. Son indicadores estadísticos, no un análisis táctico completo en vídeo.',home:'Equipo local',away:'Equipo visitante',attack:'Alerta ofensiva',defence:'Alerta defensiva',consistency:'Regularidad',opportunity:'Qué podría intentar aprovechar el rival',none:'No hay suficientes partidos finalizados para detectar señales fiables.',caution:'Las señales se basan únicamente en resultados. No hay seguimiento de jugadores ni análisis táctico completo en vídeo.'}
+ };
+ const tc=tacticalCopy[language]||tacticalCopy.ha;
+ const tactical=document.createElement('section');tactical.className='analysis-card intel-center';
+ const th=document.createElement('h3');th.textContent=tc.title;tactical.appendChild(th);
+ const ti=document.createElement('p');ti.className='muted';ti.textContent=tc.intro;tactical.appendChild(ti);
+ const signalGrid=document.createElement('div');signalGrid.className='comparison3-grid';
+ const analyzeSignals=(teamName,teamId,source,venueType,sideLabel)=>{
+  const panel=document.createElement('div');panel.className='intel-item comparison3-panel';
+  const name=document.createElement('b');name.textContent=sideLabel+' · '+teamName;panel.appendChild(name);
+  const all=Array.isArray(source?.matches)?source.matches:[];
+  const sample=all.filter(m=>{
+   const isHome=Number(m.teams?.home?.id)===Number(teamId);
+   return venueType==='home'?isHome:!isHome;
+  }).filter(m=>m.goals?.home!=null&&m.goals?.away!=null);
+  if(!sample.length){const empty=document.createElement('span');empty.textContent=tc.none;panel.appendChild(empty);return panel}
+  let scored=0,conceded=0,failed=0,concededTwo=0,losses=0;
+  sample.forEach(m=>{
+   const isHome=Number(m.teams?.home?.id)===Number(teamId);
+   const gf=Number(isHome?m.goals.home:m.goals.away),ga=Number(isHome?m.goals.away:m.goals.home);
+   scored+=gf;conceded+=ga;if(gf===0)failed++;if(ga>=2)concededTwo++;if(gf<ga)losses++;
+  });
+  const n=sample.length,avgFor=scored/n,avgAgainst=conceded/n;
+  const signals=[];
+  if(avgFor<1){signals.push([tc.attack,tc.opportunity+': may be vulnerable to opponents who defend compactly and limit clear chances.'])}
+  if(avgAgainst>=1.5||concededTwo/n>=.35){signals.push([tc.defence,tc.opportunity+': opponents may find chances to attack this side and create multiple scoring opportunities.'])}
+  if(failed/n>=.35){signals.push([tc.attack,'Failed to score in '+failed+' of '+n+' sampled matches.'])}
+  if(losses/n>=.4){signals.push([tc.consistency,'Lost '+losses+' of '+n+' sampled matches in this venue context.'])}
+  if(!signals.length){signals.push([tc.consistency,'No strong negative signal was identified in this limited sample.'])}
+  const metrics=document.createElement('div');metrics.className='intel-grid';
+  [[n,tc.none=== ''?'':(language==='en'?'Matches sampled':language==='ha'?'Wasannin samfurin':'Matches sampled')], [avgFor.toFixed(2),language==='ha'?'Matsakaicin an ci':'Goals scored / match'],[avgAgainst.toFixed(2),language==='ha'?'Matsakaicin an zura':'Goals conceded / match']].forEach(([v,l])=>{const item=document.createElement('div');item.className='intel-item';const b=document.createElement('b');b.textContent=String(v);const sp=document.createElement('span');sp.textContent=l;item.append(b,sp);metrics.appendChild(item)});
+  panel.appendChild(metrics);
+  signals.forEach(([label,detail])=>{const box=document.createElement('div');box.className='metric-row';const left=document.createElement('span');left.textContent='⚠️ '+label;const right=document.createElement('b');right.textContent=detail;right.style.maxWidth='68%';box.append(left,right);panel.appendChild(box)});
+  return panel;
+ };
+ signalGrid.appendChild(analyzeSignals(home,homeId,jobs[0]?.status==='fulfilled'?jobs[0].value:null,'home',tc.home));
+ signalGrid.appendChild(analyzeSignals(away,awayId,jobs[1]?.status==='fulfilled'?jobs[1].value:null,'away',tc.away));
+ tactical.appendChild(signalGrid);
+ const tacticalNote=document.createElement('p');tacticalNote.className='metric-explain';tacticalNote.textContent=tc.caution;tactical.appendChild(tacticalNote);
+ $('result').appendChild(tactical);
  $('result').appendChild(card);
 }
 
