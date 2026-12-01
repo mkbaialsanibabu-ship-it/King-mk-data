@@ -803,6 +803,66 @@ function addAIMatchIntelligence(home,away,prediction,details,injuries,comparison
  $('result').appendChild(card);
 }
 
+
+async function addTeamPerformanceHistory(home,away,homeId,awayId){
+ const labels={
+  ha:{title:'📈 TEAM PERFORMANCE HISTORY — TARIHIN WASANNI',intro:'Wasanni 10 na ƙarshe da kowace ƙungiya ta kammala. An samo su daga API-Football; ba a haɗa wasannin da ba su ƙare ba.',wins:'Nasara',draws:'Canjaras',losses:'Rashin nasara',gf:'An ci',ga:'An zura mata',no:'Ba a samu tarihin wasanni ba tukuna.',error:'Ba a iya ɗauko tarihin wannan ƙungiya a yanzu.',form:'Sakamakon baya',note:'W = Nasara · D = Canjaras · L = Rashin nasara'},
+  en:{title:'📈 TEAM PERFORMANCE HISTORY',intro:'The last 10 completed matches for each team, returned by API-Football. Unfinished fixtures are excluded.',wins:'Wins',draws:'Draws',losses:'Losses',gf:'Goals for',ga:'Goals against',no:'No recent completed matches were returned.',error:'Could not load this team history right now.',form:'Recent results',note:'W = Win · D = Draw · L = Loss'},
+  ar:{title:'📈 سجل أداء الفريق',intro:'آخر 10 مباريات مكتملة لكل فريق من API-Football. لا تشمل المباريات غير المكتملة.',wins:'فوز',draws:'تعادل',losses:'خسارة',gf:'الأهداف المسجلة',ga:'الأهداف المستقبلة',no:'لا توجد مباريات مكتملة متاحة.',error:'تعذر تحميل سجل الفريق الآن.',form:'النتائج الأخيرة',note:'W فوز · D تعادل · L خسارة'},
+  fr:{title:'📈 HISTORIQUE DES PERFORMANCES',intro:'Les 10 derniers matchs terminés de chaque équipe, fournis par API-Football. Les matchs non terminés sont exclus.',wins:'Victoires',draws:'Nuls',losses:'Défaites',gf:'Buts marqués',ga:'Buts encaissés',no:'Aucun match terminé récent disponible.',error:'Impossible de charger cet historique pour le moment.',form:'Résultats récents',note:'W = Victoire · D = Nul · L = Défaite'},
+  es:{title:'📈 HISTORIAL DE RENDIMIENTO',intro:'Los últimos 10 partidos finalizados de cada equipo, proporcionados por API-Football. Se excluyen los partidos sin terminar.',wins:'Victorias',draws:'Empates',losses:'Derrotas',gf:'Goles a favor',ga:'Goles en contra',no:'No hay partidos recientes finalizados disponibles.',error:'No se pudo cargar el historial ahora.',form:'Resultados recientes',note:'W = Victoria · D = Empate · L = Derrota'}
+ };
+ const c=labels[language]||labels.ha;
+ const card=document.createElement('section');card.className='analysis-card intel-center';
+ const h=document.createElement('h3');h.textContent=c.title;card.appendChild(h);
+ const intro=document.createElement('p');intro.className='muted';intro.textContent=c.intro;card.appendChild(intro);
+ const grid=document.createElement('div');grid.className='comparison3-grid';
+ const load=async id=>{
+  const {data,error}=await sb.functions.invoke('football-data',{body:{action:'team-history',team:id}});
+  if(error)throw error;if(data?.error)throw new Error(data.error);return data;
+ };
+ const jobs=await Promise.allSettled([load(homeId),load(awayId)]);
+ const render=(name,id,result)=>{
+  const panel=document.createElement('div');panel.className='intel-item comparison3-panel';
+  const title=document.createElement('b');title.textContent=name;panel.appendChild(title);
+  if(!result||result.status!=='fulfilled'){const p=document.createElement('span');p.textContent=c.error;panel.appendChild(p);return panel}
+  const matches=Array.isArray(result.value.matches)?result.value.matches:[];
+  if(!matches.length){const p=document.createElement('span');p.textContent=c.no;panel.appendChild(p);return panel}
+  let wins=0,draws=0,losses=0,gf=0,ga=0;
+  const form=[];
+  matches.forEach(m=>{
+   const isHome=Number(m.teams?.home?.id)===Number(id);
+   const own=Number(isHome?m.goals?.home:m.goals?.away),opp=Number(isHome?m.goals?.away:m.goals?.home);
+   if(!Number.isFinite(own)||!Number.isFinite(opp))return;
+   gf+=own;ga+=opp;const outcome=own>opp?'W':own===opp?'D':'L';
+   if(outcome==='W')wins++;else if(outcome==='D')draws++;else losses++;
+   const badge=document.createElement('span');badge.className='intel-tag';badge.textContent=outcome;badge.title=(outcome==='W'?c.wins:outcome==='D'?c.draws:c.losses);
+   form.push(badge);
+  });
+  const stats=document.createElement('div');stats.className='intel-grid';
+  [[wins,c.wins],[draws,c.draws],[losses,c.losses],[gf,c.gf],[ga,c.ga]].forEach(([v,label])=>{const box=document.createElement('div');box.className='intel-item';const b=document.createElement('b');b.textContent=String(v);const t=document.createElement('span');t.textContent=label;box.append(b,t);stats.appendChild(box)});
+  panel.appendChild(stats);
+  const sub=document.createElement('span');sub.textContent=c.form+' · '+matches.length+' matches';panel.appendChild(sub);
+  const badges=document.createElement('div');badges.style.cssText='display:flex;gap:6px;flex-wrap:wrap;margin:8px 0';
+  form.forEach(x=>badges.appendChild(x));panel.appendChild(badges);
+  const list=document.createElement('div');list.style.cssText='display:grid;gap:7px;margin-top:8px';
+  matches.forEach(m=>{
+   const isHome=Number(m.teams?.home?.id)===Number(id);
+   const own=isHome?m.goals?.home:m.goals?.away,opp=isHome?m.goals?.away:m.goals?.home;
+   if(own==null||opp==null)return;
+   const line=document.createElement('div');line.className='metric-row';
+   const left=document.createElement('span');left.textContent=(m.fixture?.date?new Date(m.fixture.date).toLocaleDateString():'—')+' · '+(m.league?.name||'Competition');
+   const score=document.createElement('b');score.textContent=String(own)+' - '+String(opp);
+   line.append(left,score);list.appendChild(line);
+  });
+  panel.appendChild(list);return panel;
+ };
+ grid.appendChild(render(home,homeId,jobs[0]));grid.appendChild(render(away,awayId,jobs[1]));
+ card.appendChild(grid);
+ const note=document.createElement('p');note.className='metric-explain';note.textContent=c.note+' · API-Football · Bayanai na iya bambanta bisa gasar da coverage.';card.appendChild(note);
+ $('result').appendChild(card);
+}
+
 function renderAnalysis(home,away,competition,r,details,injuries,fixture){
  $('result').replaceChildren();
  const intro=document.createElement('section');intro.className='analysis-card intel-center analysis-intro';const introTitle=document.createElement('h3');introTitle.textContent='📊 FULL MATCH ANALYSIS — CIKAKKEN NAZARIN WASA';const introText=document.createElement('p');introText.className='muted';introText.textContent='Rahoton nan ya haɗa hasashen 1X2, ƙwallaye, kwatancen ƙarfin gida da baƙo, form, kai hari, tsaro, goalkeeper, tarihin fafatawa, kididdiga, lineups da rauni idan mai samar da bayanai ya bayar. Duk abin da bai samu ba za a nuna shi a matsayin babu bayanai.';intro.append(introTitle,introText);$('result').appendChild(intro);
@@ -1064,6 +1124,7 @@ $('analyzeSelected').onclick=async()=>{
   const result={home:pct(pctg.home),draw:pct(pctg.draw),away:pct(pctg.away),winner:pr.winner?.name||'Ba a iya tantancewa',advice:pr.advice||'Babu shawara daga mai samar da bayanai',goals:pr.goals||{},comparison:p.comparison||{},source:'API-Football'};
   const comp=f.league?.name||'';
   renderAnalysis(f.teams.home.name,f.teams.away.name,comp,result,data.fixtureDetails,data.injuries,f);
+   await addTeamPerformanceHistory(f.teams.home.name,f.teams.away.name,f.teams.home.id,f.teams.away.id);
   setMainWorkspace('analysis');
   setTimeout(()=>$('result').scrollIntoView({behavior:'smooth',block:'start'}),120);
   await save(f.teams.home.name,f.teams.away.name,comp,{fixture:f},result,'automatic');const savedNote=document.createElement('p');savedNote.className='muted';savedNote.textContent=tr('saved')+' An cire 50 credits (idan wannan ne karon farko da ka yi nazarin wannan wasa).';$('result').appendChild(savedNote);history();
