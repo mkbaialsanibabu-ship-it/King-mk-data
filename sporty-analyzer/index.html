@@ -727,7 +727,7 @@ function startSportmonksAuto(){
  refreshSportmonksLive();
  sportmonksAutoTimer=setInterval(refreshSportmonksLive,60000);
 }
-function setMainWorkspace(which){
+function setMainWorkspace(which,scroll=true){
  const analysis=which!=='live';
  $('analysisOutputPanel').classList.toggle('hidden',!analysis);
  $('liveCenterPanel').classList.toggle('hidden',analysis);
@@ -735,12 +735,11 @@ function setMainWorkspace(which){
  $('showLiveWorkspace').classList.toggle('active',!analysis);
  $('showAnalysisWorkspace').classList.toggle('primary',analysis);
  $('showLiveWorkspace').classList.toggle('primary',!analysis);
- if(!analysis)$('liveCenterPanel').scrollIntoView({behavior:'smooth',block:'start'});
- else $('analysisOutputPanel').scrollIntoView({behavior:'smooth',block:'start'});
+ if(scroll){if(!analysis)$('liveCenterPanel').scrollIntoView({behavior:'smooth',block:'start'});else $('analysisOutputPanel').scrollIntoView({behavior:'smooth',block:'start'});}
 }
 $('showAnalysisWorkspace').onclick=()=>setMainWorkspace('analysis');
 $('showLiveWorkspace').onclick=()=>setMainWorkspace('live');
-setMainWorkspace('analysis');
+setMainWorkspace('analysis',false);
 $('liveRadarButton').onclick=()=>{
  const f=fixtures.find(x=>String(x.fixture?.id)===$('fixtureSelect').value);if(!f)return;
  if(!isFixtureLive(f)){$('liveTvInfo').textContent='Wannan wasa ba ya gudana kai tsaye yanzu. Live TV zai fara idan wasan ya fara.';return}
