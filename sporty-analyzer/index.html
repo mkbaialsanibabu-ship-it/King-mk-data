@@ -147,7 +147,7 @@ button:active{transform:scale(.98)}
 <button id="analyzeSelected" class="primary" disabled>Analyze selected match / Yi nazari</button>
 <button id="previewSelected" type="button" disabled>🆓 Free Match Preview / Dubawa kyauta</button>
 <div id="freePreview" class="analysis-grid" aria-live="polite"></div>
-<button id="liveRadarButton" type="button" disabled>📡 LIVE MATCH TURNING POINT RADAR</button><div id="sportmonksLivePanel" class="analysis-grid" aria-live="polite"><div class="status">Sportmonks zai fara ɗauko live data da kansa bayan ka shiga.</div></div><div id="liveRadarPanel" class="analysis-grid" aria-live="polite"></div><section class="live-tv-shell" id="liveTvSection"><div class="live-tv-head"><div><div class="live-tv-badge"><i class="live-tv-dot"></i> LIVE MATCH TV · 2D</div><h3 style="margin:5px 0;color:#f4d27c">⚽ Filin wasa kai tsaye</h3></div><button id="liveTvRefresh" type="button" disabled>↻ Sabunta yanzu</button></div><div id="liveTvScore" class="live-tv-score">— <small>Zaɓi wasa mai gudana domin buɗe filin</small></div><div id="liveTvPitch" class="live-pitch"><div class="pitch-circle"></div><div class="pitch-box left"></div><div class="pitch-box right"></div><div class="pitch-six left"></div><div class="pitch-six right"></div><div class="pitch-spot left"></div><div class="pitch-spot right"></div><div id="liveTvPlayers"></div><div id="liveTvBall" class="pitch-ball">⚽</div></div><div class="live-tv-legend"><span>🟡 Gida</span><span>⚪ Baƙo</span><span>⚽ Motsin alama bisa event — ba GPS tracking ba</span></div><div id="liveTvInfo" class="muted" style="margin-top:9px">Zaɓi wasa mai gudana, sannan danna LIVE MATCH TURNING POINT RADAR.</div><div id="liveTvEvents" style="margin-top:12px"></div></section>
+<button id="liveRadarButton" type="button" disabled>📡 LIVE MATCH TURNING POINT RADAR</button><div id="sportsrcLivePanel" class="analysis-grid" aria-live="polite"><div class="status">SportSRC Live TV zai fara ɗauko wasannin da ke da stream bayan ka shiga.</div></div><div id="sportmonksLivePanel" class="analysis-grid" aria-live="polite"><div class="status">Sportmonks zai fara ɗauko live data da kansa bayan ka shiga.</div></div><div id="liveRadarPanel" class="analysis-grid" aria-live="polite"></div><section class="live-tv-shell" id="liveTvSection"><div class="live-tv-head"><div><div class="live-tv-badge"><i class="live-tv-dot"></i> LIVE MATCH TV · 2D</div><h3 style="margin:5px 0;color:#f4d27c">⚽ Filin wasa kai tsaye</h3></div><button id="liveTvRefresh" type="button" disabled>↻ Sabunta yanzu</button></div><div id="liveTvScore" class="live-tv-score">— <small>Zaɓi wasa mai gudana domin buɗe filin</small></div><div id="liveTvPitch" class="live-pitch"><div class="pitch-circle"></div><div class="pitch-box left"></div><div class="pitch-box right"></div><div class="pitch-six left"></div><div class="pitch-six right"></div><div class="pitch-spot left"></div><div class="pitch-spot right"></div><div id="liveTvPlayers"></div><div id="liveTvBall" class="pitch-ball">⚽</div></div><div class="live-tv-legend"><span>🟡 Gida</span><span>⚪ Baƙo</span><span>⚽ Motsin alama bisa event — ba GPS tracking ba</span></div><div id="liveTvInfo" class="muted" style="margin-top:9px">Zaɓi wasa mai gudana, sannan danna LIVE MATCH TURNING POINT RADAR.</div><div id="liveTvEvents" style="margin-top:12px"></div></section>
 <div id="result" class="analysis-grid"></div>
 <div class="card" id="aiDoctorSection"><h2>🩺 AI MATCH DOCTOR — Wurin musamman</h2><p class="muted">Bayan cikakken nazarin wasa, rahoton AI Match Doctor zai bayyana a nan.</p><div id="aiDoctorPanel" class="analysis-grid"><div class="status">Zaɓi wasa ka yi Analyze domin ganin bayanin likitan wasa.</div></div></div>
 </div>
@@ -204,7 +204,7 @@ async function processFlutterwaveReturn(){
  }
  history.replaceState({},document.title,window.location.pathname+window.location.hash);
 }
-function render(){$('auth').classList.toggle('hidden',!!user);$('app').classList.toggle('hidden',!user);$('logout').classList.toggle('hidden',!user);if(user){$('welcome').textContent='Logged in: '+(user.email||user.user_metadata?.full_name||'Google user');history();loadWallet();startSportmonksAuto()}else startSportmonksAuto()}
+function render(){$('auth').classList.toggle('hidden',!!user);$('app').classList.toggle('hidden',!user);$('logout').classList.toggle('hidden',!user);if(user){$('welcome').textContent='Logged in: '+(user.email||user.user_metadata?.full_name||'Google user');history();loadWallet();startSportmonksAuto();startSportSRCAuto()}else{startSportmonksAuto();startSportSRCAuto()}}
 $('googleLogin').onclick=async()=>{msg('Ana buɗe Google login...');const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.origin}});if(error)msg(error.message)};
 $('loginForm').onsubmit=async e=>{e.preventDefault();msg('Ana shiga...');const {data,error}=await sb.auth.signInWithPassword({email:$('loginEmail').value,password:$('loginPass').value});if(error)msg(error.message);else{user=data.user;render()}};
 $('signupForm').onsubmit=async e=>{e.preventDefault();msg('Ana ƙirƙirar account...');const name=$('fullName').value;const {data,error}=await sb.auth.signUp({email:$('signupEmail').value,password:$('signupPass').value,options:{data:{full_name:name}}});if(error)msg(error.message);else if(data.session){user=data.user;await sb.from('profiles').upsert({id:user.id,full_name:name});render()}else msg('An ƙirƙiri account. Duba email domin tabbatarwa kafin login.')};
@@ -615,7 +615,63 @@ async function loadLiveTv(f,silent=false){
  catch(e){$('liveTvInfo').textContent='Ba a iya loda Live TV ba: '+(e.message||'Kuskuren sabis. Za a sake gwadawa ta atomatik.')}
  finally{liveTvBusy=false;$('liveTvRefresh').disabled=false}
 }
-function renderSportmonksLive(data){
+
+let sportsrcAutoTimer=null,sportsrcAutoBusy=false,sportsrcMatches=[];
+function renderSportSRCPlayer(container, detail, matchName){
+ container.replaceChildren();
+ const title=document.createElement('h3');title.textContent='📺 SPORTSRC LIVE PLAYER — '+matchName;container.append(title);
+ const sources=Array.isArray(detail.sources)?detail.sources:[];
+ if(!sources.length){const note=document.createElement('p');note.className='muted';note.textContent='Ba a samu stream source mai aiki daga SportSRC ba a wannan wasa.';container.append(note);return}
+ const player=document.createElement('div');player.className='analysis-card';player.style.padding='10px';
+ const sourceBar=document.createElement('div');sourceBar.className='growth-actions';
+ const frameWrap=document.createElement('div');frameWrap.style.cssText='position:relative;width:100%;aspect-ratio:16/9;background:#050914;border-radius:12px;overflow:hidden;margin-top:12px';
+ const frame=document.createElement('iframe');frame.title='SportSRC football stream';frame.style.cssText='width:100%;height:100%;border:0';frame.allow='autoplay; fullscreen; encrypted-media';frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';
+ const setSource=(source)=>{try{const u=new URL(source.embedUrl);if(u.protocol!=='https:'||!(u.hostname==='sportsrc.org'||u.hostname.endsWith('.sportsrc.org')))throw new Error('Invalid stream host');frame.src=u.href}catch(e){const warning=document.createElement('p');warning.className='muted';warning.textContent='An toshe hanyar stream saboda ba a tabbatar da domain ɗinta ba.';player.append(warning)}};
+ sources.forEach((source,index)=>{const button=document.createElement('button');button.type='button';button.textContent=String(source.source||('Source '+(index+1)))+(source.hd?' · HD':'');button.onclick=()=>setSource(source);sourceBar.append(button)});
+ frameWrap.append(frame);player.append(sourceBar,frameWrap);
+ const note=document.createElement('p');note.className='muted';note.textContent='Wannan player yana amfani da stream na ɓangare na uku. Samuwa, inganci da tallace-tallace suna ƙarƙashin mai samar da stream.';player.append(note);container.append(player);setSource(sources[0]);
+}
+function renderSportSRCLive(data){
+ const panel=$('sportsrcLivePanel');panel.replaceChildren();
+ const head=document.createElement('section');head.className='analysis-card intel-center';
+ const h=document.createElement('h3');h.textContent='📺 SPORTSRC LIVE TV';head.append(h);
+ const note=document.createElement('p');note.className='muted';note.textContent='An samo wasanni '+Number(data.count||0)+' daga SportSRC'+(data.cached?' (cache)':' (sabon kira)')+'. '+(data.coverageNote||'');head.append(note);
+ const refresh=document.createElement('button');refresh.type='button';refresh.textContent='↻ Duba live matches';refresh.onclick=()=>refreshSportSRCLive(true);head.append(refresh);panel.append(head);
+ const list=Array.isArray(data.matches)?data.matches:[];
+ sportsrcMatches=list;
+ if(!list.length){const empty=document.createElement('div');empty.className='status';empty.textContent='A yanzu SportSRC bai dawo da live match mai stream ba. Wannan ba yana nufin sauran wasannin duniya babu live ba; endpoint ɗin nan yana nuna wasannin da yake da stream kawai.';panel.append(empty);return}
+ list.forEach(match=>{
+  const home=match.home?.name||match.home_team||'Home',away=match.away?.name||match.away_team||'Away';
+  const name=home+' vs '+away;const card=document.createElement('section');card.className='analysis-card';
+  const title=document.createElement('h3');title.textContent=name;card.append(title);
+  const meta=document.createElement('p');meta.className='muted';meta.textContent=(match.league?.name||'Football')+' · '+(match.timer||match.status_display||'LIVE');card.append(meta);
+  const score=document.createElement('p');score.className='status';score.textContent=String(match.home?.score??'—')+' - '+String(match.away?.score??'—')+' · '+(match.is_live?'🔴 LIVE':(match.status_display||match.status||''));card.append(score);
+  if(match.has_stream){
+   const watch=document.createElement('button');watch.type='button';watch.className='primary';watch.textContent='▶ Kalli wannan wasa';
+   const player=document.createElement('div');player.className='sportsrc-player-slot';
+   watch.onclick=async()=>{watch.disabled=true;watch.textContent='Ana buɗe stream...';player.textContent='Ana ɗauko stream source...';try{const {data:detail,error}=await sb.functions.invoke('football-data',{body:{action:'sportsrc-detail',match_id:match.id}});if(error)throw error;if(detail?.error)throw new Error(detail.error);renderSportSRCPlayer(player,detail,name)}catch(e){player.textContent='Ba a iya buɗe stream ba: '+(e.message||'Kuskuren sabis.')}finally{watch.disabled=false;watch.textContent='↻ Sake buɗe stream'}};
+   card.append(watch,player);
+  }else{const unavailable=document.createElement('p');unavailable.className='muted';unavailable.textContent='Ba a nuna stream ba ga wannan wasa.';card.append(unavailable)}
+  panel.append(card);
+ });
+}
+async function refreshSportSRCLive(force=false){
+ if(!user||sportsrcAutoBusy)return;
+ sportsrcAutoBusy=true;
+ try{
+  const {data,error}=await sb.functions.invoke('football-data',{body:{action:'sportsrc-live',force}});
+  if(error)throw error;if(data?.error)throw new Error(data.error);
+  renderSportSRCLive(data);
+ }catch(e){$('sportsrcLivePanel').textContent='SportSRC: '+(e.message||'An samu kuskure. Za a sake gwadawa ta atomatik.')}
+ finally{sportsrcAutoBusy=false}
+}
+function startSportSRCAuto(){
+ if(!user){if(sportsrcAutoTimer){clearInterval(sportsrcAutoTimer);sportsrcAutoTimer=null}return}
+ if(sportsrcAutoTimer)return;
+ refreshSportSRCLive();
+ sportsrcAutoTimer=setInterval(refreshSportSRCLive,120000);
+}
+\nfunction renderSportmonksLive(data){
  const panel=$('sportmonksLivePanel');panel.replaceChildren();
  const head=document.createElement('section');head.className='analysis-card intel-center';
  const h=document.createElement('h3');h.textContent='🟢 SPORTMONKS LIVE FEED';head.append(h);
