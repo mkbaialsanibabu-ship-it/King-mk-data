@@ -522,10 +522,56 @@ function addMatchDNA(comparison,home,away,details,injuries){
  card.appendChild(foot);$('result').appendChild(card);
 }
 
+function addAIMatchIntelligence(home,away,prediction,details,injuries,comparison){
+ const card=document.createElement('section');card.className='analysis-card intel-center';
+ const head=document.createElement('div');head.className='intel-head';
+ const title=document.createElement('h3');title.textContent='🧠 AI MATCH INTELLIGENCE — RAHOTON HANKALI';
+ const tag=document.createElement('span');tag.className='intel-tag';tag.textContent='RULE-BASED · BAYANAI NA GASKIYA';
+ head.append(title,tag);card.appendChild(head);
+ const intro=document.createElement('p');intro.className='muted';intro.textContent='Wannan rahoto yana haɗa hasashen API, kwatancen ƙungiyoyi da bayanan wasan da aka samu. Tsarin ƙa’idoji ne; ba ya amfani da AI model na waje kuma ba ya ƙirƙirar bayanan da ba su nan.';card.appendChild(intro);
+ const finite=v=>v!==null&&v!==undefined&&v!==''&&Number.isFinite(Number(v));
+ const probs=[prediction?.home,prediction?.draw,prediction?.away].map(v=>finite(v)?Number(v):null);
+ const outcomes=[{name:'Nasarar gida — '+home,value:probs[0]},{name:'Canjaras',value:probs[1]},{name:'Nasarar baƙo — '+away,value:probs[2]}].filter(x=>x.value!==null).sort((a,b)=>b.value-a.value);
+ const stats=details?.response?.[0]?.statistics||[];
+ const hasStats=stats.some(x=>Array.isArray(x.statistics)&&x.statistics.length);
+ const hasLineups=(details?.response?.[0]?.lineups||[]).length>0;
+ const injuryList=Array.isArray(injuries?.response)?injuries.response:[];
+ const keys=['form','att','def','goalkeeper','h2h','total'];
+ const usable=keys.filter(k=>finite(comparison?.[k]?.home)&&finite(comparison?.[k]?.away));
+ const flags=[];
+ let risk=0;
+ if(probs.length!==3||probs.some(x=>x===null)){flags.push('Hasashen 1X2 bai cika ba.');risk+=2;}
+ else if(outcomes[0].value-outcomes[1].value<8){flags.push('Manyan hasashe biyu sun yi kusa; sakamakon yana da rashin tabbas.');risk+=2;}
+ if(!hasLineups){flags.push('Ba a tabbatar da jerin ’yan wasa ba.');risk++;}
+ if(!hasStats){flags.push('Ba a samu cikakken kididdigar wasan ba.');risk++;}
+ if(!injuryList.length){flags.push('Ba a samu rahoton rauni ba; wannan ba hujja ba ce cewa babu masu rauni.');risk++;}
+ if(usable.length<3){flags.push('Kwatancen ƙungiyoyi bai kai ma’aunai uku ba.');risk++;}
+ const riskLevel=risk>=5?'Babban haɗarin rashin tabbas':risk>=3?'Matsakaicin haɗarin rashin tabbas':'Ƙaramin alamun haɗari';
+ const grid=document.createElement('div');grid.className='intel-grid';
+ [{v:outcomes.length?outcomes[0].value.toFixed(1)+'%':'—',t:'Mafi girman hasashen',d:outcomes.length?outcomes[0].name:'Ba a samu 1X2 cikakke ba'},{v:riskLevel,t:'Alamar haɗari',d:risk+'/6 alamun taka-tsantsan'},{v:usable.length+'/6',t:'Ma’aunan kwatance',d:'Form, kai hari, tsaro da sauran ma’aunai'},{v:hasLineups?'Akwai':'Ba a samu ba',t:'Lineups',d:'Bayanin ’yan wasan da aka fara'}].forEach(x=>{const box=document.createElement('div');box.className='intel-item';const b=document.createElement('b');b.textContent=x.v;const label=document.createElement('span');label.textContent=x.t+' — '+x.d;box.append(b,label);grid.appendChild(box)});card.appendChild(grid);
+ const section=document.createElement('h3');section.textContent='⚠️ Abubuwan haɗari da ya kamata a duba';card.appendChild(section);
+ const list=document.createElement('ul');list.className='intel-list';
+ (flags.length?flags:['Ba a gano babban gibi a cikin bayanan da aka duba ba; wannan ba tabbacin sakamako ba ne.']).forEach(v=>{const li=document.createElement('li');li.textContent=v;list.appendChild(li)});card.appendChild(list);
+ const edges=[];
+ keys.forEach(k=>{const item=comparison?.[k];if(!finite(item?.home)||!finite(item?.away))return;const h=Number(item.home),a=Number(item.away);if(Math.abs(h-a)<0.01)return;edges.push((h>a?home:away)+' ya fi a '+({form:'form',att:'kai hari',def:'tsaro',goalkeeper:'mai tsaron gida',h2h:'tarihin fafatawa',total:'ƙarfin gaba ɗaya'}[k]||k)+'.')});
+ const edgeTitle=document.createElement('h3');edgeTitle.textContent='🎯 Inda ƙungiyoyi suka bambanta';card.appendChild(edgeTitle);
+ const edgeText=document.createElement('p');edgeText.className='metric-explain';edgeText.textContent=edges.length?edges.join(' '):'Ba a samu isassun ƙimomin kwatance don gano inda wata ƙungiya ta fi ba.';card.appendChild(edgeText);
+ const events=details?.response?.[0]?.events||[];
+ const goals=events.filter(e=>String(e.type||'').toLowerCase()==='goal'&&!e.detail?.toLowerCase?.().includes('missed'));
+ const timingTitle=document.createElement('h3');timingTitle.textContent='⏱️ Goal Timing Analysis — lokacin ƙwallaye';card.appendChild(timingTitle);
+ const timing=document.createElement('p');timing.className='metric-explain';
+ if(goals.length){const buckets={'1–15':0,'16–30':0,'31–45+':0,'46–60':0,'61–75':0,'76–90+':0};goals.forEach(e=>{const m=Number(e.time?.elapsed);if(!Number.isFinite(m))return;const key=m<=15?'1–15':m<=30?'16–30':m<=45?'31–45+':m<=60?'46–60':m<=75?'61–75':'76–90+';buckets[key]++});const active=Object.entries(buckets).filter(([,n])=>n>0).map(([k,n])=>k+' minti: '+n).join(' · ');timing.textContent='An samu events na ƙwallaye '+goals.length+'. Rarrabuwar mintuna: '+(active||'Ba a samu mintunan ƙwallaye masu inganci ba.')+' Wannan tarihin events na wannan wasa ne kawai.';}
+ else timing.textContent='Ba a samu goal events a bayanan wannan wasa ba tukuna. Saboda haka ba za a ƙirƙiri tarihin lokacin ƙwallaye ko ikirarin cewa ƙungiya ta fi cin ƙwallo a wani lokaci ba.';
+ card.appendChild(timing);
+ const foot=document.createElement('p');foot.className='metric-explain';foot.textContent='Muhimmi: Alamar haɗari tana auna gibin bayanai da kusancin hasashe ne kawai; ba ta nufin yiwuwar rashin nasara kai tsaye. Duba rahoton ƙasa da cikakkun bayanan API kafin yanke hukunci.';card.appendChild(foot);
+ $('result').appendChild(card);
+}
+
 function renderAnalysis(home,away,competition,r,details,injuries,fixture){
  $('result').replaceChildren();
  const intro=document.createElement('section');intro.className='analysis-card intel-center analysis-intro';const introTitle=document.createElement('h3');introTitle.textContent='📊 FULL MATCH ANALYSIS — CIKAKKEN NAZARIN WASA';const introText=document.createElement('p');introText.className='muted';introText.textContent='Rahoton nan ya haɗa hasashen 1X2, ƙwallaye, kwatancen ƙarfin gida da baƙo, form, kai hari, tsaro, goalkeeper, tarihin fafatawa, kididdiga, lineups da rauni idan mai samar da bayanai ya bayar. Duk abin da bai samu ba za a nuna shi a matsayin babu bayanai.';intro.append(introTitle,introText);$('result').appendChild(intro);
  $('result').appendChild(renderTeamIdentity(fixture,home,away));
+ addAIMatchIntelligence(home,away,r,details,injuries,r.comparison||{});
  const league=document.createElement('p');league.className='muted';league.textContent='Competition: '+(competition||tr('noData'));$('result').appendChild(league);
  addAnalysisCard(tr('prediction'),[[tr('home'),r.home==null?'—':r.home+'%'],[tr('draw'),r.draw==null?'—':r.draw+'%'],[tr('away'),r.away==null?'—':r.away+'%'],[tr('likely'),r.winner]]);
  addAnalysisCard(tr('goals'),[['Gida — '+home,metricValue(r.goals.home)],['Baƙo — '+away,metricValue(r.goals.away)]]);
