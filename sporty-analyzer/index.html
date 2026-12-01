@@ -140,6 +140,19 @@ button:active{transform:scale(.98)}
 @keyframes kingLogoBlink{0%,100%{opacity:1;transform:scale(1);filter:drop-shadow(0 0 0 rgba(255,215,130,0))}50%{opacity:.58;transform:scale(1.055);filter:drop-shadow(0 0 17px rgba(255,215,130,.72))}}
 @keyframes kingSplashLoad{0%{transform:translateX(-120%)}100%{transform:translateX(360%)}}
 @media(prefers-reduced-motion:reduce){#kingSplash .splash-emblem,#kingSplash .splash-line i{animation:none}#kingSplash{transition:none}}
+
+.comparison3-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+.comparison3-panel{min-width:0;display:flex;flex-direction:column;gap:10px;padding:14px}
+.comparison3-panel>span{font-size:12px;line-height:1.5;color:#b7c6d9;overflow-wrap:anywhere}
+.comparison3-row{display:flex;flex-direction:column;gap:5px}
+.comparison3-labels{display:flex;justify-content:space-between;gap:8px;font-size:12px;flex-wrap:wrap}
+.comparison3-labels b{color:#f2cd79;font-variant-numeric:tabular-nums}
+.comparison3-track{height:8px;display:flex;gap:3px;overflow:hidden;border-radius:20px;background:#263951}
+.comparison3-track i{display:block;height:100%;border-radius:20px}
+.comparison3-home{background:linear-gradient(90deg,#b47a28,#ffe28c)}
+.comparison3-away{background:linear-gradient(90deg,#3e82b8,#8bd2ff)}
+@media(max-width:760px){.comparison3-grid{grid-template-columns:1fr}.comparison3-panel{padding:12px}}
+
 </style></head>
 <body>
 <div id="kingSplash" role="status" aria-label="KING MK SPORTY ANALYZER is loading">
@@ -642,6 +655,68 @@ function addMatchDNA(comparison,home,away,details,injuries){
  card.appendChild(foot);$('result').appendChild(card);
 }
 
+
+function addMatchComparison3(home,away,prediction,details,injuries,comparison){
+ const copy={
+  ha:{title:'⚔️ AI MATCH COMPARISON 3.0',intro:'Kwatancen gida da baƙo, dalilan ƙarfin hasashe, da raunin da ƙimomin da aka samu suka nuna.',compare:'GIDA VS BAƘO',form:'Form',att:'Kai hari',def:'Tsaro',goalkeeper:'Mai tsaron gida',h2h:'Tarihin fafatawa',total:'Ƙarfin gaba ɗaya',confidence:'Dalilan ƙarfin hasashe',lead:'Babban hasashe',gap:'Tazarar hasashe',evidence:'Bayanan kwatance',weak:'Raunin da aka gano',noMetrics:'Ba a samu ƙimomin kwatance masu inganci ba tukuna.',noWeak:'Babu bambanci mai yawa a ma’aunan da aka samu.',caution:'Muhimmi: wannan kwatance ne bisa ƙimomin API da suka samu. Ƙaramin ƙima ba lallai yana nufin raunin dabara ba; bayanan da ba su nan ba ba a ƙirƙira su.',limited:'Bayanan sun yi kaɗan',moderate:'Bayanan matsakaici',strong:'Bayanan sun fi cika',missing:'Ba a samu ba'},
+  en:{title:'⚔️ AI MATCH COMPARISON 3.0',intro:'Compare home and away metrics, understand the prediction lead, and review weaknesses indicated by available data.',compare:'HOME VS AWAY',form:'Form',att:'Attack',def:'Defence',goalkeeper:'Goalkeeper',h2h:'Head-to-head',total:'Overall strength',confidence:'Why the prediction leads',lead:'Leading outcome',gap:'Prediction gap',evidence:'Comparison data',weak:'Relative weaknesses',noMetrics:'No valid comparison values are available yet.',noWeak:'No substantial difference in the available metrics.',caution:'Important: this comparison uses API values that were returned. A lower score does not automatically prove a tactical weakness; missing data is not invented.',limited:'Limited evidence',moderate:'Moderate evidence',strong:'Stronger evidence',missing:'Unavailable'},
+  ar:{title:'⚔️ مقارنة الذكاء الاصطناعي 3.0',intro:'قارن مؤشرات صاحب الأرض والضيف وافهم أسباب تقدم التوقع ونقاط الضعف التي تظهرها البيانات المتاحة.',compare:'صاحب الأرض مقابل الضيف',form:'المستوى',att:'الهجوم',def:'الدفاع',goalkeeper:'حارس المرمى',h2h:'المواجهات المباشرة',total:'القوة الإجمالية',confidence:'أسباب تقدم التوقع',lead:'التوقع المتقدم',gap:'فارق التوقع',evidence:'بيانات المقارنة',weak:'نقاط الضعف النسبية',noMetrics:'لا توجد قيم مقارنة صالحة حتى الآن.',noWeak:'لا يوجد اختلاف كبير في المؤشرات المتاحة.',caution:'مهم: تعتمد المقارنة على قيم API المتاحة. الدرجة الأقل لا تثبت وحدها ضعفاً تكتيكياً، ولا يتم اختلاق البيانات المفقودة.',limited:'أدلة محدودة',moderate:'أدلة متوسطة',strong:'أدلة أقوى',missing:'غير متاح'},
+  fr:{title:'⚔️ COMPARAISON IA 3.0',intro:'Comparez les indicateurs domicile/extérieur, les raisons du pronostic dominant et les faiblesses suggérées par les données disponibles.',compare:'DOMICILE VS EXTÉRIEUR',form:'Forme',att:'Attaque',def:'Défense',goalkeeper:'Gardien',h2h:'Confrontations',total:'Force globale',confidence:'Pourquoi ce pronostic domine',lead:'Résultat en tête',gap:'Écart des pronostics',evidence:'Données comparatives',weak:'Faiblesses relatives',noMetrics:'Aucune valeur de comparaison valide pour le moment.',noWeak:'Aucune différence importante dans les indicateurs disponibles.',caution:'Important : cette comparaison utilise les valeurs API reçues. Une note plus faible ne prouve pas à elle seule une faiblesse tactique ; les données manquantes ne sont pas inventées.',limited:'Données limitées',moderate:'Données moyennes',strong:'Données plus solides',missing:'Indisponible'},
+  es:{title:'⚔️ COMPARACIÓN IA 3.0',intro:'Compara los indicadores local/visitante, las razones del pronóstico líder y las debilidades sugeridas por los datos disponibles.',compare:'LOCAL VS VISITANTE',form:'Forma',att:'Ataque',def:'Defensa',goalkeeper:'Portero',h2h:'Enfrentamientos',total:'Fuerza general',confidence:'Por qué lidera el pronóstico',lead:'Resultado líder',gap:'Diferencia de pronóstico',evidence:'Datos comparativos',weak:'Debilidades relativas',noMetrics:'Aún no hay valores de comparación válidos.',noWeak:'No hay diferencias importantes en los indicadores disponibles.',caution:'Importante: esta comparación usa los valores de API recibidos. Una puntuación menor no demuestra por sí sola una debilidad táctica; no se inventan datos faltantes.',limited:'Evidencia limitada',moderate:'Evidencia moderada',strong:'Evidencia más sólida',missing:'No disponible'}
+ };
+ const c=copy[language]||copy.ha;
+ const card=document.createElement('section');card.className='analysis-card intel-center';
+ const heading=document.createElement('div');heading.className='intel-head';
+ const title=document.createElement('h3');title.textContent=c.title;
+ const tag=document.createElement('span');tag.className='intel-tag';tag.textContent='DATA-BASED';
+ heading.append(title,tag);card.appendChild(heading);
+ const intro=document.createElement('p');intro.className='muted';intro.textContent=c.intro;card.appendChild(intro);
+ const parse=v=>{if(v===null||v===undefined||v==='')return NaN;const n=Number(String(v).replace(/,/g,'').replace('%','').trim());return Number.isFinite(n)?n:NaN};
+ const labels=[['form',c.form],['att',c.att],['def',c.def],['goalkeeper',c.goalkeeper],['h2h',c.h2h],['total',c.total]];
+ const rows=labels.map(([key,label])=>({key,label,h:parse(comparison?.[key]?.home),a:parse(comparison?.[key]?.away)})).filter(x=>Number.isFinite(x.h)&&Number.isFinite(x.a));
+ const grid=document.createElement('div');grid.className='comparison3-grid';
+ const panel=(name,subtitle)=>{const p=document.createElement('div');p.className='intel-item comparison3-panel';const h=document.createElement('b');h.textContent=name;p.appendChild(h);if(subtitle){const small=document.createElement('span');small.textContent=subtitle;p.appendChild(small)}return p};
+ const compare=panel(c.compare,home+'  •  '+away);
+ if(rows.length){
+  rows.forEach(x=>{
+   const row=document.createElement('div');row.className='comparison3-row';
+   const names=document.createElement('div');names.className='comparison3-labels';
+   const label=document.createElement('span');label.textContent=x.label;
+   const val=document.createElement('b');val.textContent=metricValue(x.h)+'  :  '+metricValue(x.a);
+   names.append(label,val);
+   const track=document.createElement('div');track.className='comparison3-track';
+   const max=Math.max(Math.abs(x.h),Math.abs(x.a),1);
+   const hb=document.createElement('i');hb.className='comparison3-home';hb.style.width=Math.max(0,Math.min(100,Math.abs(x.h)/max*100))+'%';
+   const ab=document.createElement('i');ab.className='comparison3-away';ab.style.width=Math.max(0,Math.min(100,Math.abs(x.a)/max*100))+'%';
+   track.append(hb,ab);row.append(names,track);compare.appendChild(row);
+  });
+ }else{const empty=document.createElement('span');empty.textContent=c.noMetrics;compare.appendChild(empty)}
+ grid.appendChild(compare);
+ const probs=[prediction?.home,prediction?.draw,prediction?.away].map(parse);
+ const valid=probs.every(Number.isFinite);
+ const outcomes=valid?[{name:home+' (1)',v:probs[0]},{name:'Draw (X)',v:probs[1]},{name:away+' (2)',v:probs[2]}].sort((a,b)=>b.v-a.v):[];
+ const gap=outcomes.length?outcomes[0].v-outcomes[1].v:null;
+ const fx=details?.response?.[0];
+ const hasStats=Array.isArray(fx?.statistics)&&fx.statistics.some(x=>Array.isArray(x.statistics)&&x.statistics.length);
+ const hasLineups=Array.isArray(fx?.lineups)&&fx.lineups.length>0;
+ const hasInjuries=Array.isArray(injuries?.response)&&injuries.response.length>0;
+ const evidence=(valid?1:0)+(rows.length>=3?1:0)+(hasStats?1:0)+(hasLineups?1:0)+(hasInjuries?1:0);
+ const evidencePct=Math.round(evidence/5*100);
+ const confidence=panel(c.confidence,evidencePct+'% · '+(evidencePct>=80?c.strong:evidencePct>=40?c.moderate:c.limited));
+ const lead=document.createElement('span');lead.textContent=c.lead+': '+(outcomes.length?outcomes[0].name+' — '+outcomes[0].v.toFixed(1)+'%':c.missing);confidence.appendChild(lead);
+ const gapLine=document.createElement('span');gapLine.textContent=c.gap+': '+(gap===null?c.missing:gap.toFixed(1)+' percentage points');confidence.appendChild(gapLine);
+ const ev=document.createElement('span');ev.textContent=c.evidence+': '+rows.length+'/6 metrics · '+(hasStats?'stats ✓':'stats —')+' · '+(hasLineups?'lineups ✓':'lineups —')+' · '+(hasInjuries?'injuries ✓':'injuries —');confidence.appendChild(ev);
+ grid.appendChild(confidence);
+ const weakness=panel(c.weak,home+' / '+away);
+ const edges=rows.filter(x=>Math.abs(x.h-x.a)>=0.01).sort((x,y)=>Math.abs(y.h-y.a)-Math.abs(x.h-x.a));
+ if(edges.length){
+  edges.slice(0,4).forEach(x=>{const line=document.createElement('span');line.textContent=(x.h<x.a?home:away)+' — '+x.label+' ('+metricValue(x.h)+' vs '+metricValue(x.a)+')';weakness.appendChild(line)});
+ }else{const empty=document.createElement('span');empty.textContent=rows.length?c.noWeak:c.noMetrics;weakness.appendChild(empty)}
+ grid.appendChild(weakness);card.appendChild(grid);
+ const note=document.createElement('p');note.className='metric-explain';note.textContent=c.caution;card.appendChild(note);
+ $('result').appendChild(card);
+}
+
 function addAIMatchIntelligence(home,away,prediction,details,injuries,comparison){
  const card=document.createElement('section');card.className='analysis-card intel-center';
  const head=document.createElement('div');head.className='intel-head';
@@ -717,6 +792,7 @@ function renderAnalysis(home,away,competition,r,details,injuries,fixture){
  const intro=document.createElement('section');intro.className='analysis-card intel-center analysis-intro';const introTitle=document.createElement('h3');introTitle.textContent='📊 FULL MATCH ANALYSIS — CIKAKKEN NAZARIN WASA';const introText=document.createElement('p');introText.className='muted';introText.textContent='Rahoton nan ya haɗa hasashen 1X2, ƙwallaye, kwatancen ƙarfin gida da baƙo, form, kai hari, tsaro, goalkeeper, tarihin fafatawa, kididdiga, lineups da rauni idan mai samar da bayanai ya bayar. Duk abin da bai samu ba za a nuna shi a matsayin babu bayanai.';intro.append(introTitle,introText);$('result').appendChild(intro);
  $('result').appendChild(renderTeamIdentity(fixture,home,away));
  addAIMatchIntelligence(home,away,r,details,injuries,r.comparison||{});
+ addMatchComparison3(home,away,r,details,injuries,r.comparison||{});
  const league=document.createElement('p');league.className='muted';league.textContent='Competition: '+(competition||tr('noData'));$('result').appendChild(league);
  addAnalysisCard(tr('prediction'),[[tr('home'),r.home==null?'—':r.home+'%'],[tr('draw'),r.draw==null?'—':r.draw+'%'],[tr('away'),r.away==null?'—':r.away+'%'],[tr('likely'),r.winner]]);
  addAnalysisCard(tr('goals'),[['Gida — '+home,metricValue(r.goals.home)],['Baƙo — '+away,metricValue(r.goals.away)]]);
