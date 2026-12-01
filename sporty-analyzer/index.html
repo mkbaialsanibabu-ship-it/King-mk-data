@@ -806,11 +806,11 @@ function addAIMatchIntelligence(home,away,prediction,details,injuries,comparison
 
 async function addTeamPerformanceHistory(home,away,homeId,awayId){
  const labels={
-  ha:{title:'📈 TEAM PERFORMANCE HISTORY — TARIHIN WASANNI',intro:'Wasanni 10 na ƙarshe da kowace ƙungiya ta kammala. An samo su daga API-Football; ba a haɗa wasannin da ba su ƙare ba.',wins:'Nasara',draws:'Canjaras',losses:'Rashin nasara',gf:'An ci',ga:'An zura mata',no:'Ba a samu tarihin wasanni ba tukuna.',error:'Ba a iya ɗauko tarihin wannan ƙungiya a yanzu.',form:'Sakamakon baya',note:'W = Nasara · D = Canjaras · L = Rashin nasara'},
-  en:{title:'📈 TEAM PERFORMANCE HISTORY',intro:'The last 10 completed matches for each team, returned by API-Football. Unfinished fixtures are excluded.',wins:'Wins',draws:'Draws',losses:'Losses',gf:'Goals for',ga:'Goals against',no:'No recent completed matches were returned.',error:'Could not load this team history right now.',form:'Recent results',note:'W = Win · D = Draw · L = Loss'},
-  ar:{title:'📈 سجل أداء الفريق',intro:'آخر 10 مباريات مكتملة لكل فريق من API-Football. لا تشمل المباريات غير المكتملة.',wins:'فوز',draws:'تعادل',losses:'خسارة',gf:'الأهداف المسجلة',ga:'الأهداف المستقبلة',no:'لا توجد مباريات مكتملة متاحة.',error:'تعذر تحميل سجل الفريق الآن.',form:'النتائج الأخيرة',note:'W فوز · D تعادل · L خسارة'},
-  fr:{title:'📈 HISTORIQUE DES PERFORMANCES',intro:'Les 10 derniers matchs terminés de chaque équipe, fournis par API-Football. Les matchs non terminés sont exclus.',wins:'Victoires',draws:'Nuls',losses:'Défaites',gf:'Buts marqués',ga:'Buts encaissés',no:'Aucun match terminé récent disponible.',error:'Impossible de charger cet historique pour le moment.',form:'Résultats récents',note:'W = Victoire · D = Nul · L = Défaite'},
-  es:{title:'📈 HISTORIAL DE RENDIMIENTO',intro:'Los últimos 10 partidos finalizados de cada equipo, proporcionados por API-Football. Se excluyen los partidos sin terminar.',wins:'Victorias',draws:'Empates',losses:'Derrotas',gf:'Goles a favor',ga:'Goles en contra',no:'No hay partidos recientes finalizados disponibles.',error:'No se pudo cargar el historial ahora.',form:'Resultados recientes',note:'W = Victoria · D = Empate · L = Derrota'}
+  ha:{title:'📈 TEAM PERFORMANCE HISTORY — TARIHIN WASANNI',intro:'Wasanni 10 na ƙarshe da kowace ƙungiya ta kammala. An samo su daga API-Football; ba a haɗa wasannin da ba su ƙare ba.',wins:'Nasara',draws:'Canjaras',losses:'Rashin nasara',gf:'An ci',ga:'An zura mata',no:'Ba a samu tarihin wasanni ba tukuna.',error:'Ba a iya ɗauko tarihin wannan ƙungiya a yanzu.',form:'Sakamakon baya',note:'W = Nasara · D = Canjaras · L = Rashin nasara',graph:'Momentum da ƙwallaye',for:'An ci',against:'An zura',trend:'Maki: W=3 · D=1 · L=0'},
+  en:{title:'📈 TEAM PERFORMANCE HISTORY',intro:'The last 10 completed matches for each team, returned by API-Football. Unfinished fixtures are excluded.',wins:'Wins',draws:'Draws',losses:'Losses',gf:'Goals for',ga:'Goals against',no:'No recent completed matches were returned.',error:'Could not load this team history right now.',form:'Recent results',note:'W = Win · D = Draw · L = Loss',graph:'Momentum & goals trend',for:'Goals scored',against:'Goals conceded',trend:'Points: W=3 · D=1 · L=0'},
+  ar:{title:'📈 سجل أداء الفريق',intro:'آخر 10 مباريات مكتملة لكل فريق من API-Football. لا تشمل المباريات غير المكتملة.',wins:'فوز',draws:'تعادل',losses:'خسارة',gf:'الأهداف المسجلة',ga:'الأهداف المستقبلة',no:'لا توجد مباريات مكتملة متاحة.',error:'تعذر تحميل سجل الفريق الآن.',form:'النتائج الأخيرة',note:'W فوز · D تعادل · L خسارة',graph:'اتجاه الأداء والأهداف',for:'أهداف مسجلة',against:'أهداف مستقبلة',trend:'النقاط: فوز=3 · تعادل=1 · خسارة=0'},
+  fr:{title:'📈 HISTORIQUE DES PERFORMANCES',intro:'Les 10 derniers matchs terminés de chaque équipe, fournis par API-Football. Les matchs non terminés sont exclus.',wins:'Victoires',draws:'Nuls',losses:'Défaites',gf:'Buts marqués',ga:'Buts encaissés',no:'Aucun match terminé récent disponible.',error:'Impossible de charger cet historique pour le moment.',form:'Résultats récents',note:'W = Victoire · D = Nul · L = Défaite',graph:'Tendance forme et buts',for:'Buts marqués',against:'Buts encaissés',trend:'Points : V=3 · N=1 · D=0'},
+  es:{title:'📈 HISTORIAL DE RENDIMIENTO',intro:'Los últimos 10 partidos finalizados de cada equipo, proporcionados por API-Football. Se excluyen los partidos sin terminar.',wins:'Victorias',draws:'Empates',losses:'Derrotas',gf:'Goles a favor',ga:'Goles en contra',no:'No hay partidos recientes finalizados disponibles.',error:'No se pudo cargar el historial ahora.',form:'Resultados recientes',note:'W = Victoria · D = Empate · L = Derrota',graph:'Tendencia de forma y goles',for:'Goles marcados',against:'Goles recibidos',trend:'Puntos: V=3 · E=1 · D=0'}
  };
  const c=labels[language]||labels.ha;
  const card=document.createElement('section');card.className='analysis-card intel-center';
@@ -845,6 +845,32 @@ async function addTeamPerformanceHistory(home,away,homeId,awayId){
   const sub=document.createElement('span');sub.textContent=c.form+' · '+matches.length+' matches';panel.appendChild(sub);
   const badges=document.createElement('div');badges.style.cssText='display:flex;gap:6px;flex-wrap:wrap;margin:8px 0';
   form.forEach(x=>badges.appendChild(x));panel.appendChild(badges);
+  const completed=matches.map(m=>{
+   const homeSide=Number(m.teams?.home?.id)===Number(id);
+   const own=Number(homeSide?m.goals?.home:m.goals?.away),opp=Number(homeSide?m.goals?.away:m.goals?.home);
+   if(!Number.isFinite(own)||!Number.isFinite(opp))return null;
+   return {own,opp,points:own>opp?3:own===opp?1:0};
+  }).filter(Boolean).reverse();
+  if(completed.length){
+   const chart=document.createElement('div');chart.className='analysis-card';chart.style.cssText='margin-top:12px;padding:12px;overflow:hidden';
+   const chartTitle=document.createElement('b');chartTitle.textContent='📈 '+c.graph;chart.appendChild(chartTitle);
+   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 320 150');svg.setAttribute('width','100%');svg.setAttribute('role','img');svg.setAttribute('aria-label',c.graph);
+   const maxGoal=Math.max(3,...completed.flatMap(x=>[x.own,x.opp]));
+   const maxPoints=3;
+   const xAt=i=>20+(completed.length===1?0:i*280/(completed.length-1));
+   const yAt=v=>118-(v/Math.max(maxGoal,maxPoints))*92;
+   [0,1,2,3].forEach(v=>{const y=yAt(v);const line=document.createElementNS(svg.namespaceURI,'line');line.setAttribute('x1','20');line.setAttribute('x2','300');line.setAttribute('y1',String(y));line.setAttribute('y2',String(y));line.setAttribute('stroke','currentColor');line.setAttribute('opacity','.13');svg.appendChild(line)});
+   const series=[['own','#d6a83d'],['opp','#e16b6b'],['points','#54b889']];
+   series.forEach(([key,color])=>{
+    const pts=completed.map((v,i)=>xAt(i)+','+yAt(key==='own'?v.own:key==='opp'?v.opp:v.points)).join(' ');
+    const path=document.createElementNS(svg.namespaceURI,'polyline');path.setAttribute('points',pts);path.setAttribute('fill','none');path.setAttribute('stroke',color);path.setAttribute('stroke-width','2.8');path.setAttribute('stroke-linecap','round');path.setAttribute('stroke-linejoin','round');svg.appendChild(path);
+    completed.forEach((v,i)=>{const dot=document.createElementNS(svg.namespaceURI,'circle');dot.setAttribute('cx',String(xAt(i)));dot.setAttribute('cy',String(yAt(key==='own'?v.own:key==='opp'?v.opp:v.points)));dot.setAttribute('r','3');dot.setAttribute('fill',color);svg.appendChild(dot)});
+   });
+   chart.appendChild(svg);
+   const legend=document.createElement('div');legend.style.cssText='display:flex;gap:12px;flex-wrap:wrap;font-size:12px';
+   [[c.for,'#d6a83d'],[c.against,'#e16b6b'],[c.trend,'#54b889']].forEach(([label,color])=>{const item=document.createElement('span');item.textContent='● '+label;item.style.color=color;legend.appendChild(item)});
+   chart.appendChild(legend);panel.appendChild(chart);
+  }
   const list=document.createElement('div');list.style.cssText='display:grid;gap:7px;margin-top:8px';
   matches.forEach(m=>{
    const isHome=Number(m.teams?.home?.id)===Number(id);
