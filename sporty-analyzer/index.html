@@ -153,6 +153,22 @@ button:active{transform:scale(.98)}
 .comparison3-away{background:linear-gradient(90deg,#3e82b8,#8bd2ff)}
 @media(max-width:760px){.comparison3-grid{grid-template-columns:1fr}.comparison3-panel{padding:12px}}
 
+
+@media print{
+ @page{size:A4;margin:14mm}
+ html,body{background:#fff!important;color:#111!important}
+ body *{visibility:hidden!important}
+ #result,#result *{visibility:visible!important}
+ #result{position:absolute!important;left:0!important;top:0!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;background:#fff!important;color:#111!important}
+ #result .analysis-card,#result .intel-item,#result .share-card{box-shadow:none!important;break-inside:avoid}
+ #result .share-card,#result button,#result iframe,#result video{display:none!important}
+ #result h1,#result h2,#result h3,#result b,#result strong,#result p,#result span,#result li,#result td,#result th{color:#111!important}
+ #result .muted,#result .metric-explain{color:#444!important}
+ #result .analysis-card,#result .intel-item{border:1px solid #bbb!important;background:#fff!important}
+ #result .comparison3-track{background:#ddd!important}
+ #result .comparison3-home,#result .comparison3-away{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
+
 </style></head>
 <body>
 <div id="kingSplash" role="status" aria-label="KING MK SPORTY ANALYZER is loading">
@@ -819,10 +835,10 @@ function renderAnalysis(home,away,competition,r,details,injuries,fixture){
    if(help){const card=$('result').lastElementChild;const desc=document.createElement('p');desc.className='metric-explain';desc.textContent=help;card.appendChild(desc);}
  });
  renderExtraData(details,injuries,home,away);
- const shareWrap=document.createElement('div');shareWrap.className='share-card';shareWrap.innerHTML='<h3>📣 Raba rahoton wannan wasa</h3><p>Ka aika takaitaccen rahoton nazari ga abokanka ta WhatsApp ko wani app.</p><div class="growth-actions"><button id="shareMatchReport" class="primary" type="button">📲 Raba rahoto</button><button id="copyMatchReport" type="button">📋 Kwafi rahoto</button></div>';$('result').appendChild(shareWrap);
+ const shareWrap=document.createElement('div');shareWrap.className='share-card';shareWrap.innerHTML='<h3>📣 Raba ko ajiye rahoton wasa</h3><p>Ka aika rahoton ga abokanka ko ka ajiye cikakken nazarin a wayarka a matsayin PDF.</p><div class="growth-actions"><button id="shareMatchReport" class="primary" type="button">📲 Raba rahoto</button><button id="copyMatchReport" type="button">📋 Kwafi rahoto</button><button id="printMatchReport" type="button">📄 Ajiye PDF / Print</button></div>';$('result').appendChild(shareWrap);
  const report=['👑 KING MK SPORTY ANALYZER','⚽ '+home+' vs '+away,'Gasa: '+(competition||'Ba a samu ba'),'','HASASHEN SAKAMAKO (1X2)','Gida: '+(r.home==null?'—':r.home+'%'),'Canjaras: '+(r.draw==null?'—':r.draw+'%'),'Baƙo: '+(r.away==null?'—':r.away+'%'),'Mafi yiwuwa: '+(r.winner||'Ba a tantance ba'),'','Shawarar nazari: '+(r.advice||'Ba a samu ba'),'','Muhimmi: Waɗannan bayanan nazari ne kawai. Ba tabbacin sakamakon wasa ko shawarar fare ba.','Duba app: '+window.location.origin].join('\n');
  latestShareReport=report;
- $('shareMatchReport').onclick=()=>shareText(latestShareReport);
+ $('shareMatchReport').onclick=()=>shareText(latestShareReport);$('printMatchReport').onclick=()=>window.print();
  $('copyMatchReport').onclick=()=>copyText(latestShareReport);
  const note=document.createElement('p');note.className='muted';note.textContent=tr('extra');$('result').appendChild(note);
 }
