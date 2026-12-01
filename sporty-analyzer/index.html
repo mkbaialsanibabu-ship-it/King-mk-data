@@ -200,6 +200,21 @@ button:active{transform:scale(.98)}
 </div>
 <div class="workspace-nav tabs" role="group" aria-label="Main workspace"><button id="showAnalysisWorkspace" class="primary active" type="button">📊 CIKAKKEN NAZARI</button><button id="showLiveWorkspace" type="button">🔴 LIVE CENTER</button></div>
 <div class="card">
+<section class="analysis-card intel-center" id="worldDirectory">
+ <div class="intel-head"><h3>🌍 WORLD TEAMS & LEAGUES DIRECTORY</h3><span class="intel-tag">GLOBAL FOOTBALL</span></div>
+ <p class="muted" id="worldDirectoryIntro">Bincika ƙasashe, lig-lig da ƙungiyoyi daga bayanan API-Football. Samuwar lig da ƙungiya ya danganta da coverage na API.</p>
+ <div class="grid">
+  <div class="field"><label for="worldCountry">Country / Ƙasa</label><select id="worldCountry"><option value="">Load countries first</option></select></div>
+  <div class="field"><label for="worldSeason">Season / Shekara</label><select id="worldSeason"><option value="2026">2026</option><option value="2025">2025</option><option value="2024">2024</option><option value="2023">2023</option></select></div>
+ </div>
+ <div class="growth-actions"><button id="worldLoadCountries" type="button">🌐 Load all countries</button><button id="worldLoadLeagues" class="primary" type="button" disabled>🏆 Find leagues</button></div>
+ <div class="field"><label for="worldLeague">League / Gasar</label><select id="worldLeague" disabled><option value="">Choose a country first</option></select></div>
+ <button id="worldLoadTeams" type="button" disabled>⚽ Show teams in this league</button>
+ <div class="field"><label for="worldTeamSearch">Search team / Nemi ƙungiya</label><input id="worldTeamSearch" type="search" placeholder="Type a team name..."></div>
+ <div id="worldDirectoryStatus" class="status" aria-live="polite">Ana jiran buɗe kundin ƙasashe.</div>
+ <div id="worldDirectoryResults" class="analysis-grid" aria-live="polite"></div>
+ <p class="metric-explain">Lura: Wannan kundin yana nuna bayanan da API-Football ya bayar. Ba yana nufin kowace ƙasa ko ƙungiya a duniya tana da cikakken bayanai ba.</p>
+</section>
 <h2>Automatic Match Analysis / Nazarin wasa ta atomatik</h2>
 <p class="muted">Zaɓi kwanan wata, sannan app zai nemo wasannin da aka tsara. Ka zaɓi wasa ɗaya; app zai samo bayanan ƙungiyoyin ya yi nazari.</p>
 <div class="grid">
@@ -382,6 +397,72 @@ $('buyCredits').onclick=async()=>{
   window.location.assign(data.link);
  }catch(e){$('walletMessage').textContent='Ba a iya fara biyan kuɗi ba: '+(e.message||'Kuskure');$('buyCredits').disabled=false}
 };
+
+let worldDirectoryTeams=[];
+const worldDirectoryCopy={
+ ha:{intro:'Bincika ƙasashe, lig-lig da ƙungiyoyi daga bayanan API-Football. Samuwar bayanai ya danganta da coverage na API.',countries:'An samo ƙasashe',leagues:'An samo lig-lig',teams:'An samo ƙungiyoyi',loading:'Ana ɗauko bayanai...',chooseCountry:'Da farko zaɓi ƙasa.',chooseLeague:'Da farko zaɓi league.',noLeagues:'Ba a samu lig a wannan ƙasa/shekara ba.',noTeams:'Ba a samu ƙungiyoyi a wannan league/shekara ba.',failed:'An kasa ɗauko bayanai:',countryCount:'Ƙasashe',leagueCount:'Lig-lig',teamCount:'Ƙungiyoyi',season:'Shekara',cached:'An ɗauko daga cache mai sabo.',emptySearch:'Babu ƙungiya da ta dace da binciken.'},
+ en:{intro:'Browse countries, leagues and teams returned by API-Football. Coverage varies by country and competition.',countries:'Countries found',leagues:'Leagues found',teams:'Teams found',loading:'Loading directory data...',chooseCountry:'Choose a country first.',chooseLeague:'Choose a league first.',noLeagues:'No leagues were returned for this country and season.',noTeams:'No teams were returned for this league and season.',failed:'Could not load data:',countryCount:'Countries',leagueCount:'Leagues',teamCount:'Teams',season:'Season',cached:'Loaded from fresh cache.',emptySearch:'No team matches that search.'},
+ ar:{intro:'تصفح البلدان والدوريات والفرق التي توفرها API-Football. يختلف التغطية حسب البلد والمسابقة.',countries:'البلدان',leagues:'الدوريات',teams:'الفرق',loading:'جارٍ تحميل البيانات...',chooseCountry:'اختر بلداً أولاً.',chooseLeague:'اختر دوريًا أولاً.',noLeagues:'لا توجد دوريات لهذا البلد والموسم.',noTeams:'لا توجد فرق لهذا الدوري والموسم.',failed:'تعذر تحميل البيانات:',countryCount:'البلدان',leagueCount:'الدوريات',teamCount:'الفرق',season:'الموسم',cached:'تم التحميل من ذاكرة مؤقتة حديثة.',emptySearch:'لا توجد فرق تطابق البحث.'},
+ fr:{intro:'Parcourez les pays, ligues et équipes fournis par API-Football. La couverture varie selon le pays et la compétition.',countries:'Pays trouvés',leagues:'Ligues trouvées',teams:'Équipes trouvées',loading:'Chargement des données...',chooseCountry:'Choisissez d’abord un pays.',chooseLeague:'Choisissez d’abord une ligue.',noLeagues:'Aucune ligue trouvée pour ce pays et cette saison.',noTeams:'Aucune équipe trouvée pour cette ligue et cette saison.',failed:'Impossible de charger les données :',countryCount:'Pays',leagueCount:'Ligues',teamCount:'Équipes',season:'Saison',cached:'Chargé depuis le cache récent.',emptySearch:'Aucune équipe ne correspond à la recherche.'},
+ es:{intro:'Explora países, ligas y equipos disponibles en API-Football. La cobertura varía según el país y la competición.',countries:'Países encontrados',leagues:'Ligas encontradas',teams:'Equipos encontrados',loading:'Cargando datos...',chooseCountry:'Primero elige un país.',chooseLeague:'Primero elige una liga.',noLeagues:'No hay ligas para este país y temporada.',noTeams:'No hay equipos para esta liga y temporada.',failed:'No se pudieron cargar los datos:',countryCount:'Países',leagueCount:'Ligas',teamCount:'Equipos',season:'Temporada',cached:'Cargado desde caché reciente.',emptySearch:'Ningún equipo coincide con la búsqueda.'}
+};
+function worldCopy(){return worldDirectoryCopy[language]||worldDirectoryCopy.ha}
+function worldStatus(message){$('worldDirectoryStatus').textContent=message}
+function worldStats(items,label){const p=document.createElement('p');p.className='muted';p.textContent=label+': '+items.length;$('worldDirectoryResults').replaceChildren(p)}
+async function worldDirectoryRequest(mode,extra={}){
+ const {data,error}=await sb.functions.invoke('football-data',{body:{action:'world-directory',mode,...extra}});
+ if(error)throw error;if(data?.error)throw new Error(data.error);return data
+}
+$('worldLoadCountries').onclick=async()=>{
+ const c=worldCopy(),btn=$('worldLoadCountries');btn.disabled=true;worldStatus(c.loading);
+ try{
+  const data=await worldDirectoryRequest('countries');
+  const countries=(data.response||[]).filter(x=>x.name).sort((a,b)=>a.name.localeCompare(b.name));
+  const select=$('worldCountry');select.replaceChildren();const first=document.createElement('option');first.value='';first.textContent='-- Select country / Zaɓi ƙasa --';select.appendChild(first);
+  countries.forEach(x=>{const o=document.createElement('option');o.value=x.name;o.textContent=x.name;select.appendChild(o)});
+  worldStats(countries,c.countryCount);worldStatus(c.countries+': '+countries.length+(data.cached?' · '+c.cached:''));
+  $('worldLoadLeagues').disabled=false;
+ }catch(e){worldStatus(c.failed+' '+(e.message||'Unknown error'))}
+ finally{btn.disabled=false}
+};
+$('worldLoadLeagues').onclick=async()=>{
+ const c=worldCopy(),country=$('worldCountry').value,season=Number($('worldSeason').value),btn=$('worldLoadLeagues');
+ if(!country){worldStatus(c.chooseCountry);return}
+ btn.disabled=true;worldStatus(c.loading);$('worldLoadTeams').disabled=true;
+ try{
+  const data=await worldDirectoryRequest('leagues',{country,season});
+  const leagues=(data.response||[]).filter(x=>x.league?.id&&x.league?.name).sort((a,b)=>a.league.name.localeCompare(b.league.name));
+  const select=$('worldLeague');select.replaceChildren();const first=document.createElement('option');first.value='';first.textContent='-- Select league / Zaɓi gasar --';select.appendChild(first);
+  leagues.forEach(x=>{const o=document.createElement('option');o.value=String(x.league.id);o.textContent=x.league.name+(x.league.type?' · '+x.league.type:'');o.dataset.country=x.country?.name||country;select.appendChild(o)});
+  worldDirectoryTeams=[];$('worldDirectoryResults').replaceChildren();
+  worldStatus(leagues.length?c.leagues+': '+leagues.length+' · '+country+' · '+season:c.noLeagues);
+  $('worldLoadTeams').disabled=!leagues.length;
+ }catch(e){worldStatus(c.failed+' '+(e.message||'Unknown error'))}
+ finally{btn.disabled=false}
+};
+$('worldLoadTeams').onclick=async()=>{
+ const c=worldCopy(),league=Number($('worldLeague').value),season=Number($('worldSeason').value),btn=$('worldLoadTeams');
+ if(!league){worldStatus(c.chooseLeague);return}
+ btn.disabled=true;worldStatus(c.loading);
+ try{
+  const data=await worldDirectoryRequest('teams',{league,season});
+  worldDirectoryTeams=(data.response||[]).map(x=>x.team).filter(x=>x?.id&&x?.name).sort((a,b)=>a.name.localeCompare(b.name));
+  renderWorldDirectoryTeams();worldStatus(worldDirectoryTeams.length?c.teams+': '+worldDirectoryTeams.length+' · '+season:c.noTeams);
+  if(data.cached)worldStatus($('worldDirectoryStatus').textContent+' · '+c.cached);
+ }catch(e){worldStatus(c.failed+' '+(e.message||'Unknown error'))}
+ finally{btn.disabled=false}
+};
+function renderWorldDirectoryTeams(){
+ const c=worldCopy(),term=($('worldTeamSearch').value||'').trim().toLowerCase(),items=worldDirectoryTeams.filter(t=>t.name.toLowerCase().includes(term));
+ const root=$('worldDirectoryResults');root.replaceChildren();
+ if(!items.length){const p=document.createElement('p');p.className='muted';p.textContent=worldDirectoryTeams.length?c.emptySearch:c.noTeams;root.appendChild(p);return}
+ const grid=document.createElement('div');grid.className='stats-grid';
+ items.forEach(t=>{const box=document.createElement('div');box.className='stat';const b=document.createElement('b');b.textContent=t.name;const meta=document.createElement('span');meta.textContent=[t.country,t.founded?'Founded '+t.founded:null,t.national?'National team':null].filter(Boolean).join(' · ')||'Team';box.append(b,meta);if(t.logo){const img=document.createElement('img');img.src=t.logo;img.alt=t.name+' logo';img.loading='lazy';img.style.width='42px';img.style.height='42px';img.style.objectFit='contain';box.prepend(img)}grid.appendChild(box)});
+ root.appendChild(grid);
+}
+$('worldTeamSearch').oninput=renderWorldDirectoryTeams;
+$('worldCountry').onchange=()=>{$('worldLeague').replaceChildren();const o=document.createElement('option');o.value='';o.textContent='Find leagues for selected country';$('worldLeague').appendChild(o);$('worldLoadTeams').disabled=true;$('worldDirectoryResults').replaceChildren();worldDirectoryTeams=[]};
+$('worldSeason').onchange=()=>{$('worldLeague').replaceChildren();const o=document.createElement('option');o.value='';o.textContent='Find leagues for selected season';$('worldLeague').appendChild(o);$('worldLoadTeams').disabled=true;$('worldDirectoryResults').replaceChildren();worldDirectoryTeams=[]};
 
 let latestShareReport='';
 async function copyText(text){try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text);alert('An kwafe rahoton. Ka manna shi a WhatsApp.');return}const area=document.createElement('textarea');area.value=text;area.style.position='fixed';area.style.opacity='0';document.body.appendChild(area);area.select();const ok=document.execCommand('copy');area.remove();alert(ok?'An kwafe rahoton.':'Ba a iya kwafa ba.')}catch(e){alert('Ba a iya kwafa ba.')}}
