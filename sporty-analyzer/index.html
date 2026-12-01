@@ -624,7 +624,7 @@ function addMatchDNA(comparison,home,away,details,injuries){
 function addAIMatchIntelligence(home,away,prediction,details,injuries,comparison){
  const card=document.createElement('section');card.className='analysis-card intel-center';
  const head=document.createElement('div');head.className='intel-head';
- const title=document.createElement('h3');title.textContent='🧠 AI MATCH INTELLIGENCE — RAHOTON HANKALI';
+ const title=document.createElement('h3');title.textContent='🧠 AI MATCH INTELLIGENCE 2.0 — RAHOTON HANKALI';
  const tag=document.createElement('span');tag.className='intel-tag';tag.textContent='RULE-BASED · BAYANAI NA GASKIYA';
  head.append(title,tag);card.appendChild(head);
  const intro=document.createElement('p');intro.className='muted';intro.textContent='Wannan rahoto yana haɗa hasashen API, kwatancen ƙungiyoyi da bayanan wasan da aka samu. Tsarin ƙa’idoji ne; ba ya amfani da AI model na waje kuma ba ya ƙirƙirar bayanan da ba su nan.';card.appendChild(intro);
@@ -646,6 +646,31 @@ function addAIMatchIntelligence(home,away,prediction,details,injuries,comparison
  if(!injuryList.length){flags.push('Ba a samu rahoton rauni ba; wannan ba hujja ba ce cewa babu masu rauni.');risk++;}
  if(usable.length<3){flags.push('Kwatancen ƙungiyoyi bai kai ma’aunai uku ba.');risk++;}
  const riskLevel=risk>=5?'Babban haɗarin rashin tabbas':risk>=3?'Matsakaicin haɗarin rashin tabbas':'Ƙaramin alamun haɗari';
+ // Evidence score measures source-data coverage and separation of the top outcomes; it is NOT a calibrated chance of winning.
+ const margin=outcomes.length>=2?outcomes[0].value-outcomes[1].value:null;
+ const evidenceScore=Math.max(0,Math.min(100,
+  (probs.length===3&&probs.every(x=>x!==null)?20:0)+
+  Math.round(usable.length/6*20)+
+  (hasStats?15:0)+(hasLineups?15:0)+(injuryList.length?10:0)+
+  (margin===null?0:margin<5?5:margin<10?10:margin<20?15:20)
+ ));
+ const scoreCopy={
+  ha:{title:'Ma’aunin ingancin bayanai',note:'Yana auna cikar bayanai da bambancin hasashe; ba damar cin nasara ba.',low:'Bayanan sun yi kaɗan',mid:'Matsakaicin bayanai',high:'Bayanan sun fi cika'},
+  en:{title:'Match evidence score',note:'Measures data coverage and prediction separation; it is not a chance of winning.',low:'Limited evidence',mid:'Moderate evidence',high:'Stronger evidence'},
+  ar:{title:'مؤشر أدلة المباراة',note:'يقيس اكتمال البيانات والفارق بين التوقعات، وليس احتمال الفوز.',low:'أدلة محدودة',mid:'أدلة متوسطة',high:'أدلة أقوى'},
+  fr:{title:'Indice des données du match',note:'Mesure la couverture des données et l’écart des pronostics, pas une chance de gagner.',low:'Données limitées',mid:'Données moyennes',high:'Données plus solides'},
+  es:{title:'Índice de evidencia del partido',note:'Mide la cobertura de datos y la diferencia entre pronósticos; no es una probabilidad de ganar.',low:'Evidencia limitada',mid:'Evidencia moderada',high:'Evidencia más sólida'}
+ };
+ const copy=scoreCopy[language]||scoreCopy.ha;
+ const scoreCard=document.createElement('div');scoreCard.className='intel-item';scoreCard.style.gridColumn='1/-1';scoreCard.style.padding='14px';
+ const scoreHead=document.createElement('div');scoreHead.style.display='flex';scoreHead.style.justifyContent='space-between';scoreHead.style.alignItems='center';scoreHead.style.gap='10px';
+ const scoreTitle=document.createElement('b');scoreTitle.textContent=copy.title;scoreTitle.style.fontSize='14px';
+ const scoreValue=document.createElement('strong');scoreValue.textContent=evidenceScore+'/100';scoreValue.style.cssText='font-size:22px;color:#f2cd79;white-space:nowrap';
+ scoreHead.append(scoreTitle,scoreValue);scoreCard.appendChild(scoreHead);
+ const track=document.createElement('div');track.style.cssText='height:9px;background:#263951;border-radius:99px;overflow:hidden;margin:10px 0';
+ const fill=document.createElement('div');fill.style.cssText='height:100%;width:'+evidenceScore+'%;background:linear-gradient(90deg,#b47a28,#ffe28c);border-radius:99px;transition:width .3s';track.appendChild(fill);scoreCard.appendChild(track);
+ const scoreNote=document.createElement('span');scoreNote.textContent=copy.note+' '+(evidenceScore>=75?copy.high:evidenceScore>=45?copy.mid:copy.low);scoreNote.style.cssText='display:block;font-size:11px;line-height:1.5;color:#b7c6d9';scoreCard.appendChild(scoreNote);
+ card.appendChild(scoreCard);
  const grid=document.createElement('div');grid.className='intel-grid';
  [{v:outcomes.length?outcomes[0].value.toFixed(1)+'%':'—',t:'Mafi girman hasashen',d:outcomes.length?outcomes[0].name:'Ba a samu 1X2 cikakke ba'},{v:riskLevel,t:'Alamar haɗari',d:risk+'/6 alamun taka-tsantsan'},{v:usable.length+'/6',t:'Ma’aunan kwatance',d:'Form, kai hari, tsaro da sauran ma’aunai'},{v:hasLineups?'Akwai':'Ba a samu ba',t:'Lineups',d:'Bayanin ’yan wasan da aka fara'}].forEach(x=>{const box=document.createElement('div');box.className='intel-item';const b=document.createElement('b');b.textContent=x.v;const label=document.createElement('span');label.textContent=x.t+' — '+x.d;box.append(b,label);grid.appendChild(box)});card.appendChild(grid);
  const section=document.createElement('h3');section.textContent='⚠️ Abubuwan haɗari da ya kamata a duba';card.appendChild(section);
