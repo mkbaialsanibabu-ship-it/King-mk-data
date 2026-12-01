@@ -77,6 +77,7 @@ button:active{transform:scale(.98)}
 @keyframes livePulse{50%{opacity:.3;transform:scale(.8)}}
 .live-tv-score{font-size:clamp(17px,4vw,25px);font-weight:950;color:#ffe39b;text-align:center}
 .live-tv-score small{font-size:11px;color:#b9c9dd;display:block;font-weight:600}
+.live-tv-clock{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 13px;padding:11px;border:1px solid rgba(239,196,91,.42);border-radius:12px;background:rgba(1,9,22,.72);text-align:center}.live-tv-clock>div{min-width:0}.live-tv-clock span{display:block;font-size:9px;letter-spacing:1px;color:#aebed1;font-weight:800}.live-tv-clock strong{display:block;margin-top:5px;color:#ffdf91;font-size:clamp(15px,3.8vw,22px);font-variant-numeric:tabular-nums}.live-tv-clock #liveTvMinute{font-size:clamp(23px,6vw,34px);color:#fff0bf}@media(max-width:420px){.live-tv-clock{gap:4px;padding:8px}.live-tv-clock span{font-size:8px}}
 .live-pitch{position:relative;width:100%;aspect-ratio:16/9;min-height:220px;max-height:480px;border:2px solid rgba(235,245,232,.82);border-radius:9px;overflow:hidden;background:repeating-linear-gradient(90deg,#17613d 0%,#17613d 12.5%,#1b7045 12.5%,#1b7045 25%);box-shadow:inset 0 0 35px #001b0d}
 .live-pitch:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 49.7%,#d8efdb 49.7%,#d8efdb 50.3%,transparent 50.3%);pointer-events:none}
 .pitch-circle{position:absolute;width:20%;aspect-ratio:1;border:1.5px solid #d8efdb;border-radius:50%;left:40%;top:50%;transform:translateY(-50%)}
@@ -229,7 +230,7 @@ button:active{transform:scale(.98)}
 <button id="analyzeSelected" class="primary" disabled>Analyze selected match / Yi nazari</button>
 <button id="previewSelected" type="button" disabled>🆓 Free Match Preview / Dubawa kyauta</button>
 <div id="analysisOutputPanel"><div id="freePreview" class="analysis-grid" aria-live="polite"></div><div id="result" class="analysis-grid" aria-live="polite"></div><div class="card" id="aiDoctorSection"><h2>🩺 AI MATCH DOCTOR — Wurin musamman</h2><p class="muted">Bayan cikakken nazarin wasa, rahoton AI Match Doctor zai bayyana a nan.</p><div id="aiDoctorPanel" class="analysis-grid"><div class="status">Zaɓi wasa ka yi Analyze domin ganin bayanin likitan wasa.</div></div></div></div>
-<div id="liveCenterPanel" class="hidden"><button id="liveRadarButton" type="button" disabled>📡 LIVE MATCH TURNING POINT RADAR</button><div id="sportsrcLivePanel" class="analysis-grid" aria-live="polite"><div class="status">SportSRC Live TV zai fara ɗauko wasannin da ke da stream bayan ka shiga.</div></div><div id="sportmonksLivePanel" class="analysis-grid" aria-live="polite"><div class="status">Sportmonks zai fara ɗauko live data da kansa bayan ka shiga.</div></div><div id="liveRadarPanel" class="analysis-grid" aria-live="polite"></div><section class="live-tv-shell" id="liveTvSection"><div class="live-tv-head"><div><div class="live-tv-badge"><i class="live-tv-dot"></i> LIVE MATCH TV · 2D</div><h3 style="margin:5px 0;color:#f4d27c">⚽ Filin wasa kai tsaye</h3></div><button id="liveTvRefresh" type="button" disabled>↻ Sabunta yanzu</button></div><div id="liveTvScore" class="live-tv-score">— <small>Zaɓi wasa mai gudana domin buɗe filin</small></div><div id="liveTvPitch" class="live-pitch"><div class="pitch-circle"></div><div class="pitch-box left"></div><div class="pitch-box right"></div><div class="pitch-six left"></div><div class="pitch-six right"></div><div class="pitch-spot left"></div><div class="pitch-spot right"></div><div id="liveTvPlayers"></div><div id="liveTvBall" class="pitch-ball">⚽</div></div><div class="live-tv-legend"><span>🟡 Gida</span><span>⚪ Baƙo</span><span>⚽ Motsin alama bisa event — ba GPS tracking ba</span></div><div id="liveTvInfo" class="muted" style="margin-top:9px">Zaɓi wasa mai gudana, sannan danna LIVE MATCH TURNING POINT RADAR.</div><div id="liveTvEvents" style="margin-top:12px"></div></section></div>
+<div id="liveCenterPanel" class="hidden"><button id="liveRadarButton" type="button" disabled>📡 LIVE MATCH TURNING POINT RADAR</button><div id="sportsrcLivePanel" class="analysis-grid" aria-live="polite"><div class="status">SportSRC Live TV zai fara ɗauko wasannin da ke da stream bayan ka shiga.</div></div><div id="sportmonksLivePanel" class="analysis-grid" aria-live="polite"><div class="status">Sportmonks zai fara ɗauko live data da kansa bayan ka shiga.</div></div><div id="liveRadarPanel" class="analysis-grid" aria-live="polite"></div><section class="live-tv-shell" id="liveTvSection"><div class="live-tv-head"><div><div class="live-tv-badge"><i class="live-tv-dot"></i> LIVE MATCH TV · 2D</div><h3 style="margin:5px 0;color:#f4d27c">⚽ Filin wasa kai tsaye</h3></div><button id="liveTvRefresh" type="button" disabled>↻ Sabunta yanzu</button></div><div id="liveTvScore" class="live-tv-score">— <small>Zaɓi wasa mai gudana domin buɗe filin</small></div><div id="liveTvClock" class="live-tv-clock" aria-live="off"><div><span>STADIUM CLOCK</span><strong id="liveTvMinute">—</strong></div><div><span>KICK-OFF · LOCAL</span><strong id="liveTvKickoff">—</strong></div><div><span>PERIOD</span><strong id="liveTvPeriod">—</strong></div></div><div id="liveTvPitch" class="live-pitch"><div class="pitch-circle"></div><div class="pitch-box left"></div><div class="pitch-box right"></div><div class="pitch-six left"></div><div class="pitch-six right"></div><div class="pitch-spot left"></div><div class="pitch-spot right"></div><div id="liveTvPlayers"></div><div id="liveTvBall" class="pitch-ball">⚽</div></div><div class="live-tv-legend"><span>🟡 Gida</span><span>⚪ Baƙo</span><span>⚽ Motsin alama bisa event — ba GPS tracking ba</span></div><div id="liveTvInfo" class="muted" style="margin-top:9px">Zaɓi wasa mai gudana, sannan danna LIVE MATCH TURNING POINT RADAR.</div><div id="liveTvEvents" style="margin-top:12px"></div></section></div>
 </div>
 <div class="card"><h2>📊 Your Analyzer Stats</h2><p class="muted">Kididdigar amfani da app ɗinka daga nazarurrukan da ka adana.</p><div id="personalStats" class="statgrid"><div class="stat"><b>—</b><span>Jimillar nazari</span></div><div class="stat"><b>—</b><span>Ƙungiyoyi daban-daban</span></div><div class="stat"><b>—</b><span>Wasan ƙarshe</span></div></div></div><div class="card"><h2>Saved analysis history</h2><button id="refresh">Refresh history</button><div id="history" class="result muted"></div></div>
 <p class="muted">Bayanan wasanni da nazari na iya bambanta bisa gasar. Wasu bayanai kamar rauni da jerin ’yan wasa na iya rashin samuwa. Hasashe ba tabbaci ba ne.</p>
@@ -1185,6 +1186,39 @@ function renderAnalysis(home,away,competition,r,details,injuries,fixture){
  const note=document.createElement('p');note.className='muted';note.textContent=tr('extra');$('result').appendChild(note);
 }
 let liveTvTimer=null,liveTvFixture=null,liveTvBusy=false;
+let liveTvClockTimer=null,liveTvClockState=null;
+function liveTvClockText(){
+ const state=liveTvClockState;if(!state)return;
+ const status=state.status,now=Date.now();
+ const ticking=['1H','2H','ET','P','LIVE'].includes(status);
+ const elapsedSeconds=ticking?Math.max(0,Math.floor((now-state.anchor)/1000)):0;
+ const totalSeconds=Math.max(0,state.baseMinutes*60+elapsedSeconds);
+ const mins=Math.floor(totalSeconds/60),secs=totalSeconds%60;
+ const extra=Number(state.extra||0);
+ let display=String(mins).padStart(2,"0")+":"+String(secs).padStart(2,"0");
+ if(extra>0&&mins>=45)display=String(mins)+"+"+extra+"' "+String(secs).padStart(2,"0")+"s";
+ else if(mins>0)display=String(mins)+"' "+String(secs).padStart(2,"0")+"s";
+ const labels={NS:'Kafin farawa','1H':'Rabin farko',HT:'Hutun rabin lokaci','2H':'Rabin na biyu',ET:'Ƙarin lokaci',BT:'Hutun ƙarin lokaci',P:'Bugun fanareti',FT:'An tashi',AET:'An tashi bayan ƙarin lokaci',PEN:'An tashi bayan fanareti',SUSP:'An dakatar',INT:'An katse',LIVE:'Ana gudana'};
+ const minuteEl=$('liveTvMinute'),periodEl=$('liveTvPeriod');
+ if(minuteEl)minuteEl.textContent=display;
+ if(periodEl)periodEl.textContent=labels[status]||state.long||status||'—';
+}
+function setLiveTvClock(f){
+ const fixture=f?.fixture||{},status=fixture.status||{},code=status.short||"NS";
+ const elapsed=Number(status.elapsed),base=Number.isFinite(elapsed)?elapsed:0;
+ const id=String(fixture.id||""),old=liveTvClockState;
+ if(!old||old.id!==id||old.status!==code||(Number.isFinite(elapsed)&&base!==old.baseMinutes)){
+  liveTvClockState={id,status:code,baseMinutes:base,extra:Number(status.extra)||0,anchor:Date.now(),long:status.long||""};
+ }else{
+  liveTvClockState.extra=Number(status.extra)||liveTvClockState.extra||0;
+  liveTvClockState.long=status.long||liveTvClockState.long;
+ }
+ const date=fixture.date||(Number(fixture.timestamp)?new Date(Number(fixture.timestamp)*1000).toISOString():null);
+ const kickoff=$('liveTvKickoff');
+ if(kickoff)kickoff.textContent=date?new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Lagos",hour:"2-digit",minute:"2-digit",day:"2-digit",month:"short"}).format(new Date(date))+" WAT":"Ba a samu ba";
+ liveTvClockText();
+ if(!liveTvClockTimer)liveTvClockTimer=setInterval(liveTvClockText,1000);
+}
 function stopLiveTvPolling(){if(liveTvTimer){clearInterval(liveTvTimer);liveTvTimer=null}liveTvFixture=null;liveTvBusy=false}
 function isFixtureLive(f){return ['1H','HT','2H','ET','BT','P','SUSP','INT','LIVE'].includes(f?.fixture?.status?.short||'')}
 function startLiveTvAuto(f){
@@ -1198,6 +1232,7 @@ function startLiveTvAuto(f){
  },30000);
 }
 function drawLiveTv(f,data){
+ setLiveTvClock(f);
  const home=f.teams?.home?.name||'Gida',away=f.teams?.away?.name||'Baƙo',score=f.goals||{};
  $('liveTvScore').replaceChildren();const scoreText=document.createElement('span');scoreText.textContent=home+'  '+(score.home??'—')+' : '+(score.away??'—')+'  '+away;
  const sub=document.createElement('small');sub.textContent='LIVE · '+(f.fixture?.status?.elapsed!=null?f.fixture.status.elapsed+"'":(f.fixture?.status?.long||'Ana gudana'));$('liveTvScore').append(scoreText,sub);
