@@ -204,7 +204,7 @@ button:active{transform:scale(.98)}
 <div class="card">
 <section class="analysis-card intel-center" id="worldDirectory">
  <div class="intel-head"><h3>🌍 WORLD TEAMS & LEAGUES DIRECTORY</h3><span class="intel-tag">GLOBAL FOOTBALL</span></div>
- <p class="muted" id="worldDirectoryIntro">Bincika ƙasashe, lig-lig da ƙungiyoyi daga bayanan API-Football. Samuwar lig da ƙungiya ya danganta da coverage na API.</p>
+ <p class="muted" id="worldDirectoryIntro">Bincika ƙasashe, lig-lig da ƙungiyoyi daga API-Football da Sportmonks. Bayanai suna dogara da subscription da coverage na kowane API.</p>
  <div class="grid">
   <div class="field"><label for="worldCountry">Country / Ƙasa</label><select id="worldCountry"><option value="">Load countries first</option></select></div>
   <div class="field"><label for="worldSeason">Season / Shekara</label><select id="worldSeason"><option value="2026">2026</option><option value="2025">2025</option><option value="2024">2024</option><option value="2023">2023</option></select></div>
@@ -421,7 +421,7 @@ $('worldLoadCountries').onclick=async()=>{
   const data=await worldDirectoryRequest('countries');
   const countries=(data.response||[]).filter(x=>x.name).sort((a,b)=>a.name.localeCompare(b.name));
   const select=$('worldCountry');select.replaceChildren();const first=document.createElement('option');first.value='';first.textContent='-- Select country / Zaɓi ƙasa --';select.appendChild(first);
-  countries.forEach(x=>{const o=document.createElement('option');o.value=x.name;o.textContent=x.name;select.appendChild(o)});
+  countries.forEach(x=>{const o=document.createElement('option');o.value=x.name;o.textContent=x.name;o.dataset.sportmonksId=x.sportmonksId||'';o.dataset.providers=(x.providers||[]).join(', ');select.appendChild(o)});
   worldStats(countries,c.countryCount);worldStatus(c.countries+': '+countries.length+(data.cached?' · '+c.cached:''));
   $('worldLoadLeagues').disabled=false;
  }catch(e){worldStatus(c.failed+' '+(e.message||'Unknown error'))}
@@ -432,10 +432,12 @@ $('worldLoadLeagues').onclick=async()=>{
  if(!country){worldStatus(c.chooseCountry);return}
  btn.disabled=true;worldStatus(c.loading);$('worldLoadTeams').disabled=true;
  try{
-  const data=await worldDirectoryRequest('leagues',{country,season});
+  const selectedCountry=$('worldCountry').selectedOptions[0];
+  const countryId=Number(selectedCountry?.dataset.sportmonksId||0);
+  const data=await worldDirectoryRequest('leagues',{country,countryId,season});
   const leagues=(data.response||[]).filter(x=>x.league?.id&&x.league?.name).sort((a,b)=>a.league.name.localeCompare(b.league.name));
   const select=$('worldLeague');select.replaceChildren();const first=document.createElement('option');first.value='';first.textContent='-- Select league / Zaɓi gasar --';select.appendChild(first);
-  leagues.forEach(x=>{const o=document.createElement('option');o.value=String(x.league.id);o.textContent=x.league.name+(x.league.type?' · '+x.league.type:'');o.dataset.country=x.country?.name||country;select.appendChild(o)});
+  leagues.forEach(x=>{const o=document.createElement('option');o.value=x.provider==='Sportmonks'?('sm:'+x.league.id+':'+(x.sportmonksSeasonId||0)):('af:'+x.league.id);o.textContent=x.league.name+(x.league.type?' · '+x.league.type:'')+' · '+(x.provider||'API');o.dataset.country=x.country?.name||country;o.dataset.provider=x.provider||'';select.appendChild(o)});
   worldDirectoryTeams=[];$('worldDirectoryResults').replaceChildren();
   worldStatus(leagues.length?c.leagues+': '+leagues.length+' · '+country+' · '+season:c.noLeagues);
   $('worldLoadTeams').disabled=!leagues.length;
@@ -443,13 +445,13 @@ $('worldLoadLeagues').onclick=async()=>{
  finally{btn.disabled=false}
 };
 $('worldLoadTeams').onclick=async()=>{
- const c=worldCopy(),league=Number($('worldLeague').value),season=Number($('worldSeason').value),btn=$('worldLoadTeams');
+ const c=worldCopy(),league=$('worldLeague').value,season=Number($('worldSeason').value),country=$('worldCountry').value,btn=$('worldLoadTeams');
  if(!league){worldStatus(c.chooseLeague);return}
  btn.disabled=true;worldStatus(c.loading);
  try{
-  const data=await worldDirectoryRequest('teams',{league,season});
+  const data=await worldDirectoryRequest('teams',{league,season,country});
   worldDirectoryTeams=(data.response||[]).map(x=>x.team).filter(x=>x?.id&&x?.name).sort((a,b)=>a.name.localeCompare(b.name));
-  renderWorldDirectoryTeams();worldStatus(worldDirectoryTeams.length?c.teams+': '+worldDirectoryTeams.length+' · '+season:c.noTeams);
+  renderWorldDirectoryTeams();worldStatus(worldDirectoryTeams.length?c.teams+': '+worldDirectoryTeams.length+' · '+season+' · '+(data.providers||[]).join(' + '):c.noTeams);
   if(data.cached)worldStatus($('worldDirectoryStatus').textContent+' · '+c.cached);
  }catch(e){worldStatus(c.failed+' '+(e.message||'Unknown error'))}
  finally{btn.disabled=false}
