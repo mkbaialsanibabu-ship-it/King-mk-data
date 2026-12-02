@@ -215,6 +215,67 @@ input,select,textarea{border-color:#286449;background:#04150f}
 #creditBalance{color:#8df0b7}
 @media(max-width:520px){.sportsbook-home{padding:13px}.sportsbook-shortcuts{gap:6px}.sportsbook-shortcuts button{font-size:10px;min-height:66px}.sportsbook-shortcuts button b{font-size:19px}.sportsbook-info{padding:9px}}
 
+
+/* FULL-SCALE SPORTS NETWORK LAYOUT */
+.wrap{width:min(1680px,100%);max-width:1680px;padding:20px clamp(12px,2vw,30px) 42px}
+.top{max-width:1680px;margin:0 auto 18px;padding:15px 18px;border:1px solid rgba(52,205,121,.26);border-radius:17px;background:linear-gradient(100deg,rgba(4,24,17,.98),rgba(4,15,14,.97));box-shadow:0 12px 35px #0007}
+.pro-app-shell{display:grid;grid-template-columns:238px minmax(0,1fr);gap:22px;align-items:start;width:100%}
+.pro-sidebar{position:sticky;top:14px;align-self:start;min-height:calc(100vh - 35px);padding:18px 13px;border:1px solid rgba(68,199,124,.25);border-radius:20px;background:linear-gradient(180deg,#071d16,#04120f 72%);box-shadow:0 18px 45px #0008;display:flex;flex-direction:column;gap:6px}
+.pro-side-brand{display:flex;align-items:center;gap:11px;padding:6px 7px 20px;border-bottom:1px solid rgba(95,180,125,.2);margin-bottom:8px}
+.pro-side-brand>span{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#b4f5ce,#159b55);color:#062014;font-size:27px;box-shadow:0 0 24px #20c66b38}
+.pro-side-brand b{display:block;color:#f1fff6;font-size:15px;letter-spacing:1.4px}.pro-side-brand small{display:block;color:#77d99e;font-size:9px;letter-spacing:1.5px;margin-top:3px}
+.pro-side-label{font-size:9px;font-weight:900;letter-spacing:1.8px;color:#5e9c79;padding:14px 9px 5px}
+.pro-side-link{width:100%;display:flex;align-items:center;gap:11px;text-align:left;padding:12px 10px;border:1px solid transparent;border-radius:11px;background:transparent;color:#b8d2c2;font-size:12px;font-weight:750}
+.pro-side-link>span{width:21px;text-align:center;font-size:17px;color:#7ce5a6}
+.pro-side-link i{margin-left:auto;font-style:normal;color:#ff9a9a;font-size:8px;letter-spacing:1px}
+.pro-side-link:hover,.pro-side-link.active{background:linear-gradient(90deg,rgba(30,139,79,.28),rgba(13,65,42,.18));border-color:rgba(75,207,128,.3);color:#fff}
+.pro-sidebar-foot{margin-top:auto;padding:14px 10px;border-top:1px solid rgba(95,180,125,.2)}.pro-sidebar-foot b{display:block;color:#7ee5a5;font-size:9px;letter-spacing:1.4px}.pro-sidebar-foot span{display:block;color:#789887;font-size:10px;margin-top:6px;line-height:1.5}
+.pro-main{min-width:0;width:100%}
+.pro-dashboard{position:relative;overflow:hidden;min-height:345px;padding:clamp(22px,4vw,52px);border-radius:23px;border:1px solid rgba(76,210,132,.48);background:linear-gradient(100deg,rgba(2,19,13,.97) 0%,rgba(2,25,16,.88) 55%,rgba(2,15,12,.45) 100%),url('https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=1800&q=90') center/cover;box-shadow:0 22px 50px #0008}
+.pro-dashboard:after{content:"";position:absolute;right:-90px;top:-170px;width:460px;height:460px;border:1px solid rgba(121,240,165,.18);border-radius:50%;box-shadow:0 0 0 35px rgba(121,240,165,.035),0 0 0 75px rgba(121,240,165,.025);pointer-events:none}
+.pro-dashboard-top{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.pro-eyebrow{font-size:10px;font-weight:950;letter-spacing:2.4px;color:#8ef0b4}.pro-eyebrow span{margin-left:12px;color:#ffaaa5;font-size:9px}
+.pro-dashboard h1{font-size:clamp(30px,4.3vw,58px);line-height:1.02;letter-spacing:-1.5px;color:#fff;margin:17px 0 13px;font-weight:1000}.pro-dashboard h1 em{font-style:normal;color:#8df0b7}
+.pro-dashboard p{max-width:650px;color:#c2d9cb;font-size:14px;line-height:1.7;margin:0}
+.pro-hero-mark{position:relative;z-index:1;flex:0 0 185px;height:185px;border:1px solid rgba(143,243,181,.36);border-radius:50%;background:radial-gradient(circle,rgba(35,166,89,.24),rgba(1,15,10,.5) 68%);display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 0 60px #25ce7030}
+.pro-hero-mark span{font-size:65px;color:#a2f5c1;line-height:1}.pro-hero-mark b{font-size:21px;letter-spacing:5px;color:white}.pro-hero-mark small{font-size:8px;letter-spacing:2px;color:#8fcea8;margin-top:5px}
+.pro-dashboard-actions{position:relative;z-index:1;display:flex;gap:11px;flex-wrap:wrap;margin-top:28px}
+.pro-dashboard-actions button{min-width:185px;padding:14px 17px;border-radius:11px;font-size:11px;font-weight:950;letter-spacing:.6px}
+.pro-action-primary{background:linear-gradient(110deg,#a6f5c2,#28cb75);color:#062114;border:1px solid #caffdc}.pro-action-primary span{float:right;margin-left:20px}
+.pro-action-secondary{background:rgba(3,28,18,.68);color:#d9ffe6;border:1px solid rgba(127,234,164,.5)}
+.pro-stat-ribbon{position:relative;z-index:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:32px;border-top:1px solid rgba(147,224,173,.25);padding-top:17px}
+.pro-stat-ribbon>div{padding:0 15px;border-right:1px solid rgba(147,224,173,.2)}.pro-stat-ribbon>div:first-child{padding-left:0}.pro-stat-ribbon>div:last-child{border:0}
+.pro-stat-ribbon b{display:block;color:#9af2b9;font-size:9px;letter-spacing:1.2px}.pro-stat-ribbon span{display:block;color:#b5cdbd;font-size:10px;margin-top:6px}
+.pro-section-head{display:flex;justify-content:space-between;align-items:end;gap:15px;margin:32px 2px 14px}.pro-section-head>div>span{color:#7ce2a3;font-size:9px;font-weight:900;letter-spacing:2px}.pro-section-head h2{margin:5px 0 0;color:#f4fff7;font-size:25px}.pro-section-head>small{color:#789b86;font-size:11px}
+.pro-feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.pro-feature{position:relative;overflow:hidden;min-height:210px;padding:21px;text-align:left;border-radius:17px;border:1px solid rgba(78,178,117,.27);background:linear-gradient(145deg,#0a281c,#061711);display:flex;flex-direction:column;align-items:flex-start;transition:transform .2s,border-color .2s}
+.pro-feature:hover{transform:translateY(-3px);border-color:#59d88c}
+.pro-feature:after{content:"";position:absolute;width:150px;height:150px;right:-65px;top:-75px;border-radius:50%;background:rgba(68,204,122,.08)}
+.pro-feature-icon{display:grid;place-items:center;width:43px;height:43px;border-radius:13px;background:rgba(58,190,112,.16);border:1px solid rgba(99,218,144,.25);color:#91efb4;font-size:23px;margin-bottom:15px}
+.pro-feature>small{color:#70b98c;font-size:9px;letter-spacing:1.4px;font-weight:900}.pro-feature>b{font-size:19px;color:#f0fff5;margin-top:5px}.pro-feature p{font-size:11px;line-height:1.55;color:#a9c5b4;margin:8px 0 15px;max-width:290px}.pro-feature strong{margin-top:auto;color:#8beeb0;font-size:9px;letter-spacing:1px}
+.feature-live{background:linear-gradient(145deg,#2b1118,#0c1714 75%);border-color:rgba(219,86,91,.35)}.feature-live .pro-feature-icon{color:#ff999d;background:rgba(190,40,51,.15)}
+.feature-ai{background:linear-gradient(145deg,#172817,#071912)}.feature-world{background:linear-gradient(145deg,#0a2630,#071814)}
+.pro-bottom-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin:15px 0 26px}
+.pro-info-panel{padding:22px;border:1px solid rgba(81,196,126,.28);border-radius:17px;background:linear-gradient(115deg,#0b2b1e,#071a14)}
+.pro-info-panel>span{font-size:9px;letter-spacing:1.7px;color:#80e5a5;font-weight:900}.pro-info-panel h3{color:#f2fff6;font-size:20px;margin:9px 0}.pro-info-panel p{font-size:12px;line-height:1.6;color:#abc6b5}.pro-info-panel button{color:#91efb4;background:transparent;border:0;padding:7px 0;font-size:11px;font-weight:900}.pro-info-alt{background:linear-gradient(115deg,#10252b,#071a14)}
+/* expand existing work areas to match the full sports portal */
+#app>.hero-banner,#app>.sport-roadmap,#app>.sportsbook-home{display:none}
+.pro-main>.card,.pro-main>.workspace-nav,.pro-main>#liveCenterPanel{width:100%;max-width:none}
+.pro-main>.card{padding:clamp(15px,2vw,25px);margin-top:16px}
+.pro-main h2{font-size:clamp(18px,2vw,24px)}
+.pro-main .analysis-card{padding:clamp(14px,2vw,22px)}
+.pro-main #analysisOutputPanel,.pro-main #liveCenterPanel{scroll-margin-top:18px}
+.pro-main .workspace-nav{position:sticky;top:8px;z-index:12;display:flex;gap:10px;padding:10px;background:rgba(3,20,14,.97);border-color:rgba(61,190,112,.35);backdrop-filter:blur(14px)}
+.pro-main .workspace-nav button{min-width:0;flex:1;padding:13px}
+.pro-main .workspace-nav button.active{background:linear-gradient(110deg,#a6f5c2,#28cb75);color:#062114;border-color:#caffdc}
+.pro-main .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pro-main .analysis-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}
+.pro-main .live-tv-shell{width:100%}
+.pro-main .card .card{margin-top:12px}
+@media(min-width:1500px){.pro-feature-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.pro-dashboard{min-height:385px}}
+@media(max-width:950px){.pro-app-shell{grid-template-columns:190px minmax(0,1fr);gap:13px}.pro-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.pro-hero-mark{flex-basis:130px;height:130px}.pro-hero-mark span{font-size:48px}}
+@media(max-width:650px){.wrap{padding:9px}.top{padding:10px;border-radius:13px}.pro-app-shell{display:flex;flex-direction:column;gap:12px}.pro-sidebar{position:sticky;top:0;z-index:30;min-height:0;width:100%;padding:7px;border-radius:13px;display:flex;flex-direction:row;overflow-x:auto;gap:5px;scrollbar-width:none}.pro-sidebar::-webkit-scrollbar{display:none}.pro-side-brand,.pro-side-label,.pro-sidebar-foot{display:none}.pro-side-link{flex:0 0 auto;width:auto;white-space:nowrap;padding:10px 12px;font-size:10px}.pro-side-link>span{font-size:14px}.pro-dashboard{min-height:0;padding:21px 17px;border-radius:17px;background-position:60% center}.pro-dashboard-top{align-items:flex-start}.pro-dashboard h1{font-size:31px;letter-spacing:-.7px}.pro-dashboard p{font-size:12px}.pro-hero-mark{display:none}.pro-dashboard-actions{margin-top:19px}.pro-dashboard-actions button{flex:1;min-width:140px;padding:12px 10px;font-size:9px}.pro-stat-ribbon{grid-template-columns:1fr 1fr;row-gap:14px;margin-top:22px}.pro-stat-ribbon>div{padding:0 8px}.pro-stat-ribbon>div:nth-child(odd){padding-left:0}.pro-stat-ribbon>div:nth-child(even){border:0}.pro-stat-ribbon b{font-size:8px}.pro-stat-ribbon span{font-size:9px}.pro-section-head{align-items:flex-start;flex-direction:column;margin-top:23px}.pro-section-head h2{font-size:21px}.pro-feature-grid{grid-template-columns:1fr 1fr;gap:8px}.pro-feature{min-height:195px;padding:13px;border-radius:13px}.pro-feature-icon{width:35px;height:35px;font-size:19px;margin-bottom:12px}.pro-feature>b{font-size:15px}.pro-feature p{font-size:10px}.pro-feature strong{font-size:8px}.pro-bottom-grid{grid-template-columns:1fr;gap:9px}.pro-info-panel{padding:16px}.pro-main .workspace-nav{top:56px;gap:6px;padding:6px}.pro-main .workspace-nav button{padding:11px 5px;font-size:10px}.pro-main .grid{grid-template-columns:1fr}.pro-main>.card{padding:12px}.pro-main .analysis-card{padding:12px}}
+
 </style></head>
 <body>
 <div id="kingSplash" role="status" aria-label="KING MK SPORTY ANALYZER is loading">
@@ -233,7 +294,40 @@ input,select,textarea{border-color:#286449;background:#04150f}
 <form id="signupForm" class="hidden"><div class="field"><label>Full name</label><input id="fullName" required></div><div class="field"><label>Email</label><input id="signupEmail" type="email" required></div><div class="field"><label>Password (minimum 6)</label><input id="signupPass" type="password" minlength="6" required></div><button class="primary" type="submit">Create Account</button></form>
 <button id="googleLogin" class="google" type="button">Continue with Google</button>
 </div>
-<section id="app" class="hidden">
+<section id="app" class="hidden"><div class="pro-app-shell" id="proAppShell">
+<aside class="pro-sidebar" aria-label="Main navigation">
+ <div class="pro-side-brand"><span>♛</span><div><b>KING MK</b><small>SPORTS NETWORK</small></div></div>
+ <div class="pro-side-label">MAIN MENU</div>
+ <button type="button" class="pro-side-link active" data-go="proHome"><span>⌂</span> Overview</button>
+ <button type="button" class="pro-side-link" data-go="liveCenterPanel" data-mode="live"><span>◉</span> Live Centre <i>LIVE</i></button>
+ <button type="button" class="pro-side-link" data-go="matchDate" data-mode="analysis"><span>⚽</span> All Matches</button>
+ <button type="button" class="pro-side-link" data-go="worldDirectory"><span>🏆</span> Leagues & Teams</button>
+ <div class="pro-side-label">INTELLIGENCE</div>
+ <button type="button" class="pro-side-link" data-go="analysisOutputPanel" data-mode="analysis"><span>✦</span> AI Match Analysis</button>
+ <button type="button" class="pro-side-link" data-go="aiGlobalSportsAssistant"><span>⌕</span> Global Search</button>
+ <button type="button" class="pro-side-link" data-go="personalStats"><span>▥</span> My Statistics</button>
+ <div class="pro-side-label">ACCOUNT</div>
+ <button type="button" class="pro-side-link" data-go="walletCard"><span>♛</span> Credits Wallet</button>
+ <button type="button" class="pro-side-link" data-go="history"><span>◷</span> Analysis History</button>
+ <div class="pro-sidebar-foot"><b>YOUR SPORTS DESK</b><span>Data • Intelligence • Match Centre</span></div>
+</aside>
+<div class="pro-main" id="proMain">
+<section class="pro-dashboard" id="proHome">
+ <div class="pro-dashboard-top"><div><div class="pro-eyebrow">KING MK SPORTS NETWORK <span>● PLATFORM ONLINE</span></div><h1>THE WORLD OF SPORTS.<br><em>ONE INTELLIGENCE HUB.</em></h1><p>Discover fixtures, follow live action and explore deeper match intelligence from leagues around the world.</p></div><div class="pro-hero-mark"><span>♛</span><b>KM</b><small>SPORTS INTELLIGENCE</small></div></div>
+ <div class="pro-dashboard-actions"><button type="button" data-go="matchDate" data-mode="analysis" class="pro-action-primary">⚽ EXPLORE MATCHES <span>→</span></button><button type="button" data-go="liveCenterPanel" data-mode="live" class="pro-action-secondary">◉ OPEN LIVE CENTRE</button></div>
+ <div class="pro-stat-ribbon"><div><b>GLOBAL COVERAGE</b><span>Countries • Leagues • Teams</span></div><div><b>LIVE INTELLIGENCE</b><span>Scores • Events • Match clock</span></div><div><b>AI ANALYSIS</b><span>Form • H2H • Predictions</span></div><div><b>YOUR ACCOUNT</b><span>Credits • History • Reports</span></div></div>
+</section>
+<div class="pro-section-head"><div><span>YOUR SPORTS CONTROL ROOM</span><h2>Explore the platform</h2></div><small>Choose a destination to get started</small></div>
+<div class="pro-feature-grid">
+ <button type="button" class="pro-feature feature-live" data-go="liveCenterPanel" data-mode="live"><span class="pro-feature-icon">◉</span><small>MATCH CENTRE</small><b>Live Centre</b><p>Live scores, match events, player lineups and 2D match view.</p><strong>OPEN LIVE CENTRE →</strong></button>
+ <button type="button" class="pro-feature feature-matches" data-go="matchDate" data-mode="analysis"><span class="pro-feature-icon">⚽</span><small>FIXTURES & RESULTS</small><b>All Matches</b><p>Browse match schedules, filter competitions and select a fixture.</p><strong>EXPLORE FIXTURES →</strong></button>
+ <button type="button" class="pro-feature feature-world" data-go="worldDirectory"><span class="pro-feature-icon">🌍</span><small>GLOBAL DIRECTORY</small><b>Leagues & Teams</b><p>Search countries, competitions and football clubs across connected APIs.</p><strong>OPEN DIRECTORY →</strong></button>
+ <button type="button" class="pro-feature feature-ai" data-go="analysisOutputPanel" data-mode="analysis"><span class="pro-feature-icon">✦</span><small>SPORTS INTELLIGENCE</small><b>AI Match Analysis</b><p>Team form, attack, defence, head-to-head and score projections.</p><strong>START ANALYSIS →</strong></button>
+ <button type="button" class="pro-feature feature-search" data-go="aiGlobalSportsAssistant"><span class="pro-feature-icon">⌕</span><small>DISCOVERY ENGINE</small><b>Global Search</b><p>Find a team or competition across available football data providers.</p><strong>SEARCH THE WORLD →</strong></button>
+ <button type="button" class="pro-feature feature-wallet" data-go="walletCard"><span class="pro-feature-icon">♛</span><small>MEMBER ACCOUNT</small><b>Credits Wallet</b><p>Manage your analysis credits, top-ups and transaction history.</p><strong>VIEW WALLET →</strong></button>
+</div>
+<div class="pro-bottom-grid"><div class="pro-info-panel"><span>⚡ PERFORMANCE DESK</span><h3>Every match has a story.</h3><p>Go beyond the scoreline with available statistics, recent form, team comparisons and match intelligence tools.</p><button type="button" data-go="matchDate" data-mode="analysis">Open analysis workspace →</button></div><div class="pro-info-panel pro-info-alt"><span>🌐 GLOBAL FOOTBALL</span><h3>Explore competitions worldwide.</h3><p>Search the connected football databases. Coverage depends on each provider and its subscription plan.</p><button type="button" data-go="worldDirectory">Explore leagues & teams →</button></div></div>
+</div>
 <div class="hero-banner"><div class="hero-copy"><span class="hero-kicker">⚽ KING MK SPORTS INTELLIGENCE</span><h2>Football analysis, made smarter.</h2><p>Nazarin wasanni ta atomatik, kididdiga da kwatanta ƙungiyoyi — duk a wuri guda.</p></div><div class="hero-ball" aria-hidden="true">⚽</div></div><div class="sport-roadmap"><span class="sport-chip"><strong>⚽ Football</strong> · Aiki yanzu</span><span class="sport-chip soon">🏀 Basketball · Yana zuwa</span><span class="sport-chip soon">🎾 Tennis · Yana zuwa</span><span class="sport-chip soon">🏏 Cricket · Yana zuwa</span></div><section class="sportsbook-home" id="sportsbookHome">
  <div class="sportsbook-topline"><div class="sportsbook-brand">KING MK <span>SPORTS HUB</span></div><div class="sportsbook-live"><i></i> LIVE MATCH CENTRE</div></div>
  <h2 class="sportsbook-title">Duk wasanni. Nazari mai zurfi. Wuri guda.</h2>
@@ -301,7 +395,7 @@ input,select,textarea{border-color:#286449;background:#04150f}
 </div>
 <div class="card"><h2>📊 Your Analyzer Stats</h2><p class="muted">Kididdigar amfani da app ɗinka daga nazarurrukan da ka adana.</p><div id="personalStats" class="statgrid"><div class="stat"><b>—</b><span>Jimillar nazari</span></div><div class="stat"><b>—</b><span>Ƙungiyoyi daban-daban</span></div><div class="stat"><b>—</b><span>Wasan ƙarshe</span></div></div></div><div class="card"><h2>Saved analysis history</h2><button id="refresh">Refresh history</button><div id="history" class="result muted"></div></div>
 <p class="muted">Bayanan wasanni da nazari na iya bambanta bisa gasar. Wasu bayanai kamar rauni da jerin ’yan wasa na iya rashin samuwa. Hasashe ba tabbaci ba ne.</p>
-</section></main>
+</div></div></section></main>
 <script>
 
 const LANG={
@@ -1661,6 +1755,20 @@ async function save(h,a,comp,input,result,type='automatic'){const {error}=await 
 async function history(){if(!user){$('history').textContent='';return}$('history').textContent='Ana loda tarihin nazari...';const activeUserId=user.id;const {data,error}=await sb.from('match_analyses').select('home_team,away_team,competition,analysis_result,analysis_type,created_at').eq('user_id',activeUserId).order('created_at',{ascending:false}).limit(50);if(user?.id!==activeUserId)return;if(error){$('history').textContent='An kasa loda tarihi: '+error.message;return}const rows=data||[];const teams=new Set(rows.flatMap(x=>[x.home_team,x.away_team]).filter(Boolean));const last=rows[0]?.created_at?new Date(rows[0].created_at).toLocaleDateString():'—';const stats=$('personalStats');if(stats){stats.replaceChildren();[[''+rows.length,'Jimillar nazari'],[''+teams.size,'Ƙungiyoyi daban-daban'],[last,'Wasan ƙarshe']].forEach(([v,label])=>{const box=document.createElement('div');box.className='stat';const b=document.createElement('b');b.textContent=v;const t=document.createElement('span');t.textContent=label;box.append(b,t);stats.appendChild(box)})}$('history').textContent=rows.length?rows.map(x=>new Date(x.created_at).toLocaleString()+' — '+x.home_team+' vs '+x.away_team+' | '+(x.analysis_type==='automatic'?'Automatic':'Manual')+' | '+(x.analysis_result?.winner||('1 '+(x.analysis_result?.home??'—')+'% X '+(x.analysis_result?.draw??'—')+'% 2 '+(x.analysis_result?.away??'—')+'%'))).join('\\n'):'Babu tarihin nazari a wannan account tukuna.'}
 $('refresh').onclick=history;sb.auth.onAuthStateChange((_e,s)=>{user=s?.user||null;render();applyLanguage(language)});$('languageSelect').onchange=e=>applyLanguage(e.target.value);applyLanguage(language);session();
 
+
+
+/* Full sports network navigation: route to existing live, directory, wallet and analysis features. */
+(function(){
+ const root=document.getElementById('proAppShell'); if(!root)return;
+ function go(target,mode){
+  if(mode==='live') document.getElementById('showLiveWorkspace')?.click();
+  if(mode==='analysis') document.getElementById('showAnalysisWorkspace')?.click();
+  const el=document.getElementById(target); if(!el)return;
+  setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'start'}),40);
+  root.querySelectorAll('.pro-side-link').forEach(b=>b.classList.toggle('active',b.dataset.go===target));
+ }
+ root.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go,b.dataset.mode)));
+})();
 
 /* Arrange the workspace like a sports home screen without replacing data features. */
 (function(){
