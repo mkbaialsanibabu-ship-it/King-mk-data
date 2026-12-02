@@ -220,7 +220,7 @@ button:active{transform:scale(.98)}
   <div class="intel-head"><h3>🤖 AI GLOBAL SPORTS ASSISTANT</h3><span class="intel-tag">SMART DIRECTORY SEARCH</span></div>
   <p class="muted">Rubuta sunan ƙungiya, league ko ƙasa. Mataimakin zai bincika bayanan kundin da aka ɗauko, ya nuna maka inda za ka ci gaba idan ba a loda bayanan ba.</p>
   <div class="field"><label for="aiGlobalSportsQuery">Team, league or country / Ƙungiya, gasar ko ƙasa</label><input id="aiGlobalSportsQuery" type="search" placeholder="Misali: Arsenal, Premier League, Nigeria..."></div>
-  <button id="aiGlobalSportsAsk" class="primary" type="button">🤖 Search global sports data</button>
+  <div class="growth-actions"><button id="aiGlobalSportsAsk" type="button">🔎 Search loaded directory</button><button id="aiGlobalAutoDiscover" class="primary" type="button">🌍 Search across APIs</button></div>
   <div id="aiGlobalSportsAnswer" class="status" aria-live="polite">A shirye nake. Da farko loda ƙasashe ko leagues domin samun sakamako mai faɗi.</div>
   <p class="metric-explain">Lura: Wannan sigar mataimaki tana bincika bayanan API da aka loda a kundin. Ba ta yin hasashen bayanan da ba su cikin APIs, kuma ba ta amfani da LLM na waje tukuna.</p>
  </div>
@@ -429,6 +429,33 @@ function answerGlobalSportsQuery(){
  out.textContent='Ba a sami wannan suna cikin bayanan da aka loda ba. Gwada wani rubutu ko zaɓi wata ƙasa/league. Wannan ba yana tabbatar da cewa ƙungiyar ba ta wanzu ba.';
 }
 $('aiGlobalSportsAsk').onclick=answerGlobalSportsQuery;
+async function autoDiscoverGlobalSports(){
+ const input=$('aiGlobalSportsQuery'),out=$('aiGlobalSportsAnswer'),btn=$('aiGlobalAutoDiscover');
+ const query=(input.value||'').trim();
+ if(query.length<2){out.textContent='Rubuta aƙalla haruffa biyu domin bincike.';return}
+ btn.disabled=true;out.textContent='Ana bincika API-Football da Sportmonks...';
+ try{
+  const data=await worldDirectoryRequest('search',{query,season:Number($('worldSeason')?.value||new Date().getFullYear())});
+  const root=$('worldDirectoryResults');root.replaceChildren();
+  const rows=Array.isArray(data.response)?data.response:[];
+  if(!rows.length){
+   const p=document.createElement('p');p.className='muted';p.textContent='Ba a samu sakamako ba a APIs da suka amsa. '+(data.providerErrors||[]).map(x=>x.message).join(' · ');
+   root.appendChild(p);
+  }else{
+   rows.slice(0,30).forEach(row=>{
+    const card=document.createElement('div');card.className='intel-item';
+    const title=document.createElement('b');title.textContent=(row.type==='team'?'⚽ ':'🏆 ')+row.name;
+    const meta=document.createElement('span');meta.textContent=(row.type==='team'?'Team':'League')+' · '+(row.country||'Country not supplied')+' · '+(row.providers||[row.provider]).join(' + ');
+    card.append(title,meta);root.appendChild(card);
+   });
+  }
+  const providers=(data.providers||[]).join(' + ')||'No provider confirmed';
+  out.textContent='An kammala bincike: '+rows.length+' sakamako · Sources: '+providers+(data.cached?' · cache':' · live API lookup')+(data.providerErrors?.length?' · Wasu APIs sun dawo da kuskure: '+data.providerErrors.map(x=>x.message).join(' | '):'');
+ }catch(e){out.textContent='Binciken ya kasa: '+(e.message||'Unknown error')}
+ finally{btn.disabled=false}
+}
+$('aiGlobalAutoDiscover').onclick=autoDiscoverGlobalSports;
+$('aiGlobalSportsQuery').addEventListener('keydown',e=>{if(e.key==='Enter')autoDiscoverGlobalSports()});
 $('aiGlobalSportsQuery').addEventListener('keydown',e=>{if(e.key==='Enter')answerGlobalSportsQuery()});
 
 let worldDirectoryTeams=[];
