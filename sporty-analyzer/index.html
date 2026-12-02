@@ -216,6 +216,14 @@ button:active{transform:scale(.98)}
  <div id="worldDirectoryStatus" class="status" aria-live="polite">Ana jiran buɗe kundin ƙasashe.</div>
  <div id="worldDirectoryResults" class="analysis-grid" aria-live="polite"></div>
  <p class="metric-explain">Lura: Wannan kundin yana nuna bayanan da API-Football ya bayar. Ba yana nufin kowace ƙasa ko ƙungiya a duniya tana da cikakken bayanai ba.</p>
+ <div class="analysis-card intel-center" id="aiGlobalSportsAssistant" style="margin-top:16px">
+  <div class="intel-head"><h3>🤖 AI GLOBAL SPORTS ASSISTANT</h3><span class="intel-tag">SMART DIRECTORY SEARCH</span></div>
+  <p class="muted">Rubuta sunan ƙungiya, league ko ƙasa. Mataimakin zai bincika bayanan kundin da aka ɗauko, ya nuna maka inda za ka ci gaba idan ba a loda bayanan ba.</p>
+  <div class="field"><label for="aiGlobalSportsQuery">Team, league or country / Ƙungiya, gasar ko ƙasa</label><input id="aiGlobalSportsQuery" type="search" placeholder="Misali: Arsenal, Premier League, Nigeria..."></div>
+  <button id="aiGlobalSportsAsk" class="primary" type="button">🤖 Search global sports data</button>
+  <div id="aiGlobalSportsAnswer" class="status" aria-live="polite">A shirye nake. Da farko loda ƙasashe ko leagues domin samun sakamako mai faɗi.</div>
+  <p class="metric-explain">Lura: Wannan sigar mataimaki tana bincika bayanan API da aka loda a kundin. Ba ta yin hasashen bayanan da ba su cikin APIs, kuma ba ta amfani da LLM na waje tukuna.</p>
+ </div>
 </section>
 <h2>Automatic Match Analysis / Nazarin wasa ta atomatik</h2>
 <p class="muted">Zaɓi kwanan wata, sannan app zai nemo wasannin da aka tsara. Ka zaɓi wasa ɗaya; app zai samo bayanan ƙungiyoyin ya yi nazari.</p>
@@ -399,6 +407,29 @@ $('buyCredits').onclick=async()=>{
   window.location.assign(data.link);
  }catch(e){$('walletMessage').textContent='Ba a iya fara biyan kuɗi ba: '+(e.message||'Kuskure');$('buyCredits').disabled=false}
 };
+
+function answerGlobalSportsQuery(){
+ const input=$('aiGlobalSportsQuery'),out=$('aiGlobalSportsAnswer');
+ const q=(input.value||'').trim().toLowerCase();
+ if(!q){out.textContent='Da fatan rubuta sunan ƙungiya, league ko ƙasa.';return}
+ const countries=[...$('worldCountry').options].filter(o=>o.value).map(o=>({name:o.value,providers:o.dataset.providers||''}));
+ const leagues=[...$('worldLeague').options].filter(o=>o.value).map(o=>({name:o.textContent,value:o.value,country:o.dataset.country||''}));
+ const teams=worldDirectoryTeams||[];
+ const matchesTeams=teams.filter(t=>(t.name||'').toLowerCase().includes(q)).slice(0,12);
+ const matchesLeagues=leagues.filter(x=>x.name.toLowerCase().includes(q)).slice(0,10);
+ const matchesCountries=countries.filter(x=>x.name.toLowerCase().includes(q)).slice(0,10);
+ const parts=[];
+ if(matchesTeams.length)parts.push('Ƙungiyoyin da aka samo: '+matchesTeams.map(t=>t.name).join(', '));
+ if(matchesLeagues.length)parts.push('Gasannin da aka samo: '+matchesLeagues.map(x=>x.name+' ('+x.country+')').join(', '));
+ if(matchesCountries.length)parts.push('Ƙasashen da aka samo: '+matchesCountries.map(x=>x.name).join(', '));
+ if(parts.length){out.textContent=parts.join(' | ')+' · Sakamako daga bayanan da aka riga aka loda.';return}
+ if(!countries.length){out.textContent='Ba a loda ƙasashe ba tukuna. Danna “Load all countries”, sannan ka sake bincike.';return}
+ if(!leagues.length){out.textContent='Ba a loda leagues ba tukuna. Zaɓi ƙasar da ta dace, sannan danna “Find leagues”.';return}
+ if(!teams.length){out.textContent='Ba a loda teams ba tukuna. Zaɓi league, sannan danna “Show teams in this league”.';return}
+ out.textContent='Ba a sami wannan suna cikin bayanan da aka loda ba. Gwada wani rubutu ko zaɓi wata ƙasa/league. Wannan ba yana tabbatar da cewa ƙungiyar ba ta wanzu ba.';
+}
+$('aiGlobalSportsAsk').onclick=answerGlobalSportsQuery;
+$('aiGlobalSportsQuery').addEventListener('keydown',e=>{if(e.key==='Enter')answerGlobalSportsQuery()});
 
 let worldDirectoryTeams=[];
 const worldDirectoryCopy={
