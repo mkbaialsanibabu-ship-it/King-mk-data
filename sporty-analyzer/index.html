@@ -248,6 +248,27 @@ input,select,textarea{border-color:#286449;background:#04150f}
 .pro-stat-ribbon b{display:block;color:#9af2b9;font-size:9px;letter-spacing:1.2px}.pro-stat-ribbon span{display:block;color:#b5cdbd;font-size:10px;margin-top:6px}
 .pro-section-head{display:flex;justify-content:space-between;align-items:end;gap:15px;margin:32px 2px 14px}.pro-section-head>div>span{color:#7ce2a3;font-size:9px;font-weight:900;letter-spacing:2px}.pro-section-head h2{margin:5px 0 0;color:#f4fff7;font-size:25px}.pro-section-head>small{color:#789b86;font-size:11px}
 .pro-feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.home-match-section{margin:26px 0 22px;padding:22px;border:1px solid rgba(77,194,121,.34);border-radius:20px;background:linear-gradient(145deg,#0a2419,#06130f);box-shadow:0 16px 36px #0005}
+.home-match-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.home-match-head h2{margin:4px 0;color:#f3fff7;font-size:clamp(20px,3vw,27px)}
+.home-match-head p{margin:4px 0 0;color:#9bb8a7;font-size:11px}
+.home-match-kicker{font-size:9px;letter-spacing:1.7px;color:#7ee5a5;font-weight:950}
+.home-match-refresh{border:1px solid rgba(109,221,150,.45);background:#103522;color:#caffd9;border-radius:10px;padding:10px 14px;font-size:10px;font-weight:900}
+.home-match-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.home-match-card{min-width:0;padding:15px;border:1px solid rgba(105,173,129,.25);border-radius:14px;background:linear-gradient(145deg,#10291e,#091a13)}
+.home-match-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#8bb59b;font-size:9px;margin-bottom:13px}
+.home-match-live{color:#ff9da2;background:#42191d;border:1px solid #87343a;padding:4px 7px;border-radius:99px;font-weight:950;letter-spacing:.7px}
+.home-match-teams{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.home-match-team{display:flex;flex-direction:column;gap:9px;min-width:0;color:#f3fff7;font-size:12px;font-weight:850}
+.home-match-team span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.home-match-score{font-size:20px;font-weight:1000;color:#fff;text-align:right;line-height:1.5;font-variant-numeric:tabular-nums}
+.home-match-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:13px;padding-top:10px;border-top:1px solid #ffffff12}
+.home-match-foot small{color:#8eaa99;font-size:9px}
+.home-match-open{border:0;background:transparent;color:#91efb4;font-size:9px;font-weight:950;padding:5px}
+.home-match-empty{padding:22px;text-align:center;color:#9bb8a7;border:1px dashed rgba(105,173,129,.3);border-radius:13px;font-size:12px;grid-column:1/-1}
+@media(max-width:950px){.home-match-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.home-match-section{padding:15px}.home-match-grid{grid-template-columns:1fr}.home-match-card{padding:13px}}
+
 .pro-feature{position:relative;overflow:hidden;min-height:210px;padding:21px;text-align:left;border-radius:17px;border:1px solid rgba(78,178,117,.27);background:linear-gradient(145deg,#0a281c,#061711);display:flex;flex-direction:column;align-items:flex-start;transition:transform .2s,border-color .2s}
 .pro-feature:hover{transform:translateY(-3px);border-color:#59d88c}
 .pro-feature:after{content:"";position:absolute;width:150px;height:150px;right:-65px;top:-75px;border-radius:50%;background:rgba(68,204,122,.08)}
@@ -316,6 +337,10 @@ input,select,textarea{border-color:#286449;background:#04150f}
  <div class="pro-dashboard-top"><div><div class="pro-eyebrow">KING MK SPORTS NETWORK <span>● PLATFORM ONLINE</span></div><h1>THE WORLD OF SPORTS.<br><em>ONE INTELLIGENCE HUB.</em></h1><p>Discover fixtures, follow live action and explore deeper match intelligence from leagues around the world.</p></div><div class="pro-hero-mark"><span>♛</span><b>KM</b><small>SPORTS INTELLIGENCE</small></div></div>
  <div class="pro-dashboard-actions"><button type="button" data-go="matchDate" data-mode="analysis" class="pro-action-primary">⚽ EXPLORE MATCHES <span>→</span></button><button type="button" data-go="liveCenterPanel" data-mode="live" class="pro-action-secondary">◉ OPEN LIVE CENTRE</button></div>
  <div class="pro-stat-ribbon"><div><b>GLOBAL COVERAGE</b><span>Countries • Leagues • Teams</span></div><div><b>LIVE INTELLIGENCE</b><span>Scores • Events • Match clock</span></div><div><b>AI ANALYSIS</b><span>Form • H2H • Predictions</span></div><div><b>YOUR ACCOUNT</b><span>Credits • History • Reports</span></div></div>
+</section>
+<section class="home-match-section" id="homeMatches">
+ <div class="home-match-head"><div><span class="home-match-kicker">GLOBAL FIXTURES • LIVE SCORES</span><h2>Today's Matches</h2><p id="homeMatchSummary">Loading today's football schedule…</p></div><button type="button" class="home-match-refresh" id="homeMatchRefresh">↻ UPDATE MATCHES</button></div>
+ <div class="home-match-grid" id="homeMatchGrid"><div class="home-match-empty">Ana ɗauko wasannin yau daga football data…</div></div>
 </section>
 <div class="pro-section-head"><div><span>YOUR SPORTS CONTROL ROOM</span><h2>Explore the platform</h2></div><small>Choose a destination to get started</small></div>
 <div class="pro-feature-grid">
@@ -530,7 +555,7 @@ async function processFlutterwaveReturn(){
  }
  history.replaceState({},document.title,window.location.pathname+window.location.hash);
 }
-function render(){$('auth').classList.toggle('hidden',!!user);$('app').classList.toggle('hidden',!user);$('logout').classList.toggle('hidden',!user);if(user){$('welcome').textContent='Logged in: '+(user.email||user.user_metadata?.full_name||'Google user');history();loadWallet();startSportmonksAuto();startSportSRCAuto()}else{startSportmonksAuto();startSportSRCAuto()}}
+function render(){$('auth').classList.toggle('hidden',!!user);$('app').classList.toggle('hidden',!user);$('logout').classList.toggle('hidden',!user);if(user){$('welcome').textContent='Logged in: '+(user.email||user.user_metadata?.full_name||'Google user');history();loadWallet();loadHomeFixtures();startSportmonksAuto();startSportSRCAuto()}else{startSportmonksAuto();startSportSRCAuto()}}
 $('googleLogin').onclick=async()=>{msg('Ana buɗe Google login...');const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.origin}});if(error)msg(error.message)};
 $('loginForm').onsubmit=async e=>{e.preventDefault();msg('Ana shiga...');const {data,error}=await sb.auth.signInWithPassword({email:$('loginEmail').value,password:$('loginPass').value});if(error)msg(error.message);else{user=data.user;render()}};
 $('signupForm').onsubmit=async e=>{e.preventDefault();msg('Ana ƙirƙirar account...');const name=$('fullName').value;const {data,error}=await sb.auth.signUp({email:$('signupEmail').value,password:$('signupPass').value,options:{data:{full_name:name}}});if(error)msg(error.message);else if(data.session){user=data.user;await sb.from('profiles').upsert({id:user.id,full_name:name});render()}else msg('An ƙirƙiri account. Duba email domin tabbatarwa kafin login.')};
@@ -694,6 +719,73 @@ $('matchDate').value=localDate();
 let fixtures=[];
 function pct(v){const n=parseFloat(String(v??'').replace('%',''));return Number.isFinite(n)?n:null}
 function renderSmartDiscovery(list){const root=$('smartDiscoveryResults');if(!root)return;root.replaceChildren();if(!list.length){const empty=document.createElement('div');empty.className='intel-item';empty.textContent='Ba a samu wasanni ba.';root.appendChild(empty);return}const liveCodes=new Set(['1H','2H','HT','ET','BT','P','LIVE']);const doneCodes=new Set(['FT','AET','PEN']);const rows=list.map(f=>{const status=String(f.fixture?.status?.short||'').toUpperCase();return {f,status,live:liveCodes.has(status),done:doneCodes.has(status)}});const live=rows.filter(x=>x.live).length;const done=rows.filter(x=>x.done).length;const upcoming=rows.length-live-done;const leagues=new Set(rows.map(x=>x.f.league?.name).filter(Boolean));const make=(v,t,d)=>{const box=document.createElement('div');box.className='intel-item';const b=document.createElement('b');b.textContent=v;const span=document.createElement('span');span.textContent=t+' — '+d;box.append(b,span);root.appendChild(box)};make(String(rows.length),'Jimillar wasanni','Wasannin da aka samo a ranar da ka zaɓa.');make(String(upcoming),'Wasannin da ba a fara ba','Wasannin da jadawalin ya nuna ba su fara ba.');make(String(live),'Wasannin kai tsaye','Wasan da matsayin sa ke nuna ana bugawa yanzu.');make(String(leagues.size),'Gasa daban-daban','Adadin gasa da ke cikin jerin wasannin.');const note=document.createElement('p');note.className='metric-explain';note.textContent='Wannan bangare yana taƙaita jadawalin wasanni ne kawai. Ba ya ƙirƙirar hasashen 1X2 kafin a yi cikakken nazarin wasa. Zaɓi wasa ka danna Yi nazari domin samun cikakken rahoto.';root.appendChild(note)}
+
+let homeFixtureRows=[];
+let homeFixturesLoadedFor='';
+function homeFixtureTime(f){
+ const date=f?.fixture?.date;
+ if(!date)return 'Kick-off time unavailable';
+ return new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Lagos',hour:'2-digit',minute:'2-digit',day:'2-digit',month:'short'}).format(new Date(date))+' WAT';
+}
+function renderHomeFixtures(rows){
+ const root=$('homeMatchGrid');root.replaceChildren();
+ const live=rows.filter(isFixtureLive);
+ $('homeMatchSummary').textContent=rows.length+' matches found today · '+live.length+' live now · '+new Set(rows.map(x=>x.league?.name).filter(Boolean)).size+' competitions';
+ const sorted=[...rows].sort((a,b)=>{
+  const al=isFixtureLive(a)?0:1,bl=isFixtureLive(b)?0:1;
+  if(al!==bl)return al-bl;
+  return new Date(a.fixture?.date||0)-new Date(b.fixture?.date||0);
+ });
+ if(!sorted.length){const empty=document.createElement('div');empty.className='home-match-empty';empty.textContent='No fixtures were returned for today. Try Update Matches later or open All Matches to choose another date.';root.appendChild(empty);return}
+ sorted.slice(0,12).forEach(f=>{
+  const card=document.createElement('article');card.className='home-match-card';
+  const meta=document.createElement('div');meta.className='home-match-meta';
+  const league=document.createElement('span');league.textContent=f.league?.name||'Football';
+  const status=document.createElement('span');status.textContent=isFixtureLive(f)?'● LIVE':(f.fixture?.status?.short==='FT'?'FULL TIME':homeFixtureTime(f));if(isFixtureLive(f))status.className='home-match-live';
+  meta.append(league,status);
+  const teams=document.createElement('div');teams.className='home-match-teams';
+  const names=document.createElement('div');names.className='home-match-team';
+  const home=document.createElement('span');home.textContent='🏠 '+(f.teams?.home?.name||'Home');
+  const away=document.createElement('span');away.textContent='✈️ '+(f.teams?.away?.name||'Away');names.append(home,away);
+  const score=document.createElement('div');score.className='home-match-score';
+  const hs=f.goals?.home,as=f.goals?.away;score.textContent=(hs==null?'—':hs)+'\n'+(as==null?'—':as);score.style.whiteSpace='pre-line';
+  teams.append(names,score);
+  const foot=document.createElement('div');foot.className='home-match-foot';
+  const venue=document.createElement('small');venue.textContent=f.fixture?.venue?.name||f.league?.country||'Global match';
+  const open=document.createElement('button');open.type='button';open.className='home-match-open';open.textContent='OPEN MATCH →';open.addEventListener('click',()=>openHomeFixture(f));
+  foot.append(venue,open);card.append(meta,teams,foot);root.appendChild(card);
+ });
+}
+function openHomeFixture(f){
+ fixtures=homeFixtureRows.slice();
+ $('matchDate').value=localDate();
+ $('fixtureSelect').replaceChildren();
+ const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='-- Select a match --';$('fixtureSelect').appendChild(placeholder);
+ fixtures.forEach(row=>{const option=document.createElement('option');option.value=String(row.fixture.id);option.textContent=(row.league?.name||'')+' — '+(row.teams?.home?.name||'Home')+' vs '+(row.teams?.away?.name||'Away');$('fixtureSelect').appendChild(option)});
+ $('fixtureSelect').disabled=false;$('fixtureSelect').value=String(f.fixture.id);
+ if($('fixtureSelect').onchange)$('fixtureSelect').onchange();
+ document.querySelector('[data-go="matchDate"]')?.scrollIntoView({behavior:'smooth',block:'start'});
+}
+async function loadHomeFixtures(force=false){
+ if(!user)return;
+ const date=localDate();
+ if(!force&&homeFixturesLoadedFor===date)return;
+ homeFixturesLoadedFor=date;
+ $('homeMatchSummary').textContent='Loading today’s fixtures from connected football data…';
+ $('homeMatchGrid').innerHTML='<div class="home-match-empty">Loading real fixtures…</div>';
+ try{
+  const {data,error}=await sb.functions.invoke('football-data',{body:{action:'fixtures',date,league:null}});
+  if(error)throw error;if(data?.error)throw new Error(data.error);
+  homeFixtureRows=Array.isArray(data?.fixtures)?data.fixtures:[];
+  renderHomeFixtures(homeFixtureRows);
+ }catch(e){
+  homeFixturesLoadedFor='';
+  $('homeMatchSummary').textContent='Could not load today’s fixtures right now.';
+  $('homeMatchGrid').replaceChildren();
+  const empty=document.createElement('div');empty.className='home-match-empty';empty.textContent='Football data could not be reached. Check your connection and tap Update Matches.';$('homeMatchGrid').appendChild(empty);
+ }
+}
+$('homeMatchRefresh').onclick=()=>loadHomeFixtures(true);
 function showFixture(f){const h=f.teams?.home?.name||'Home',a=f.teams?.away?.name||'Away',dt=f.fixture?.date?new Date(f.fixture.date).toLocaleString():'Time unavailable';$('fixtureInfo').textContent=h+' vs '+a+' | '+(f.league?.name||'Competition')+' | '+dt}
 $('loadFixtures').onclick=async()=>{
  const date=$('matchDate').value;if(!date){$('fixtureStatus').textContent='Zaɓi kwanan wata.';return}
